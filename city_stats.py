@@ -17,9 +17,10 @@ from collections import Counter
 from pp_votes import iter_votes
 from prepare_place_pulse import city_from_name, index_images
 
-NORTH_AMERICA = ["atlanta", "boston", "chicago", "denver", "houston", "los angeles", "minneapolis",
-                 "montreal", "new york", "philadelphia", "portland", "san francisco", "toronto",
-                 "washington dc", "seattle"]
+# spellings as they appear in the image file names (no spaces), e.g. ..._NewYork.JPG -> "newyork"
+NORTH_AMERICA = ["atlanta", "boston", "chicago", "denver", "houston", "losangeles", "minneapolis",
+                 "montreal", "newyork", "philadelphia", "portland", "sanfrancisco", "toronto",
+                 "washingtondc", "seattle"]
 
 
 def main():

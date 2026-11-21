@@ -25,7 +25,7 @@ Recommended: North America, whole cities held out. Choose test cities with about
 
 ```bash
 python prepare_place_pulse.py --votes data/votes.csv --images data/images --out data_pp2 \
-  --cities "atlanta,boston,chicago,denver,houston,los angeles,minneapolis,montreal,new york,philadelphia,portland,san francisco,toronto,washington dc,seattle" \
+  --cities "atlanta,boston,chicago,denver,houston,losangeles,minneapolis,montreal,newyork,philadelphia,portland,sanfrancisco,toronto,washingtondc,seattle" \
   --split city --test-cities "atlanta,houston,montreal,philadelphia" --val-cities "denver,portland"
 cat data_pp2/split_summary.json                  # check test pair count
 sha256sum data_pp2/test.jsonl > data_pp2/test.sha256   # record it; the file must not change after this

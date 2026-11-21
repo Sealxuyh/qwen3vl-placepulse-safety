@@ -55,7 +55,7 @@ Recommended: **North America, whole cities held out for test.** Put about 35% of
 ```bash
 python city_stats.py --votes votes.csv --images images/          # per-city counts + expected split sizes
 python prepare_place_pulse.py --votes votes.csv --images images/ --out pp2-na \
-  --cities "atlanta,boston,chicago,denver,houston,los angeles,minneapolis,montreal,new york,philadelphia,portland,san francisco,toronto,washington dc,seattle" \
+  --cities "atlanta,boston,chicago,denver,houston,losangeles,minneapolis,montreal,newyork,philadelphia,portland,sanfrancisco,toronto,washingtondc,seattle" \
   --split city --test-cities "atlanta,houston,montreal,philadelphia" --val-cities "denver,portland"
 ```
 The city names come from image file names (`<lat>_<lon>_<id>_<City>.JPG`); run `city_stats.py` first to see the exact spellings and choose test cities that add up to about 35% of the images.
