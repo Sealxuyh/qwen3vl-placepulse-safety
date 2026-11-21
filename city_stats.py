@@ -5,13 +5,16 @@ Place Pulse paired images from the whole 56-city pool, so most comparisons mix t
 What matters for a study area is how many comparisons have BOTH images inside it, and how
 many survive an image-disjoint train/val/test split. This prints exactly that.
 
-  python city_stats.py --votes votes.csv --images images/ [--region "boston,new york,chicago,..."]
+  python city_stats.py --votes votes.tsv --images images/ [--region "boston,newyork,chicago,..."]
+
+--votes accepts the raw MIT export votes.tsv (studies.tsv must sit next to it) or the
+Dubey votes.csv; the format is detected from the header.
 """
 import argparse
-import csv
 import os
 from collections import Counter
 
+from pp_votes import iter_votes
 from prepare_place_pulse import city_from_name, index_images
 
 NORTH_AMERICA = ["atlanta", "boston", "chicago", "denver", "houston", "los angeles", "minneapolis",
@@ -33,22 +36,19 @@ def main():
 
     imgs, within, touching = Counter(city.values()), Counter(), Counter()
     total = ties = region_pairs = 0
-    with open(args.votes, newline="") as f:
-        for r in csv.DictReader(f):
-            if r["category"].strip().lower() != args.category:
-                continue
-            total += 1
-            if r["winner"].strip().lower() not in ("left", "right"):
-                ties += 1
-                continue
-            a, b = city.get(r["left_id"].lower()), city.get(r["right_id"].lower())
-            touching[a] += 1
-            if b != a:
-                touching[b] += 1
-            if a == b:
-                within[a] += 1
-            if a in region and b in region:
-                region_pairs += 1
+    for r in iter_votes(args.votes, args.category, idx):
+        total += 1
+        if r["winner"] not in ("left", "right"):
+            ties += 1
+            continue
+        a, b = city.get(r["left_id"]), city.get(r["right_id"])
+        touching[a] += 1
+        if b != a:
+            touching[b] += 1
+        if a == b:
+            within[a] += 1
+        if a in region and b in region:
+            region_pairs += 1
 
     print(f"{args.category}: {total} votes, {ties} ties ({100 * ties / max(total, 1):.1f}%)\n")
     print(f"{'city':<20}{'images':>8}{'both imgs in city':>19}{'>=1 img in city':>17}")

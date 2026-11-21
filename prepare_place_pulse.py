@@ -2,8 +2,11 @@
 """Turn Place Pulse 2.0 safety votes into pairwise A/B training files for Qwen3-VL.
 
 Inputs
-  --votes      Place Pulse 2.0 votes.csv
-               (columns: left_id,right_id,winner,left_lat,left_long,right_lat,right_long,category)
+  --votes      Place Pulse 2.0 votes, in either format (detected from the header):
+               - raw MIT export votes.tsv (choice,left,right,study_id,...) with studies.tsv
+                 in the same folder; coordinates are read from the image file names
+               - Dubey votes.csv
+                 (columns: left_id,right_id,winner,left_lat,left_long,right_lat,right_long,category)
   --images     folder with the street-view images. The image id (24 hex chars) is found
                anywhere in the file name, so both "<id>.JPG" and "<lat>_<lon>_<id>_<city>.JPG" work.
 
@@ -29,13 +32,14 @@ The fixed baseline prompt from the preregistration is used verbatim, so the fine
 model is trained and evaluated with exactly the baseline prompt.
 """
 import argparse
-import csv
 import json
 import math
 import os
 import random
 import re
 from collections import Counter
+
+from pp_votes import iter_votes
 
 BASELINE_PROMPT = (
     "You are evaluating perceived streetscape safety. You will be shown two street view "
@@ -120,30 +124,29 @@ def main():
 
     pairs, loc = [], {}
     stats = Counter()
-    with open(args.votes, newline="") as f:
-        for r in csv.DictReader(f):
-            if r["category"].strip().lower() != args.category:
-                continue
-            stats["votes_in_category"] += 1
-            w = r["winner"].strip().lower()
-            if w not in ("left", "right"):
-                stats["dropped_ties"] += 1
-                continue
-            lid, rid = r["left_id"].strip().lower(), r["right_id"].strip().lower()
-            if lid not in img_index or rid not in img_index:
-                stats["dropped_missing_image"] += 1
-                continue
-            llat, llon = float(r["left_lat"]), float(r["left_long"])
-            rlat, rlon = float(r["right_lat"]), float(r["right_long"])
-            if bbox and not all(bbox[0] <= la <= bbox[2] and bbox[1] <= lo <= bbox[3]
-                                for la, lo in ((llat, llon), (rlat, rlon))):
-                stats["dropped_outside_bbox"] += 1
-                continue
-            if keep_cities and not (city[lid] in keep_cities and city[rid] in keep_cities):
-                stats["dropped_outside_cities"] += 1
-                continue
-            loc[lid], loc[rid] = (llat, llon), (rlat, rlon)
-            pairs.append((lid, rid, "A" if w == "left" else "B"))
+    for r in iter_votes(args.votes, args.category, img_index):
+        stats["votes_in_category"] += 1
+        w = r["winner"]
+        if w not in ("left", "right"):
+            stats["dropped_ties"] += 1
+            continue
+        lid, rid = r["left_id"], r["right_id"]
+        if lid not in img_index or rid not in img_index:
+            stats["dropped_missing_image"] += 1
+            continue
+        llat, llon, rlat, rlon = r["llat"], r["llon"], r["rlat"], r["rlon"]
+        if None in (llat, llon, rlat, rlon):
+            stats["dropped_no_coordinates"] += 1
+            continue
+        if bbox and not all(bbox[0] <= la <= bbox[2] and bbox[1] <= lo <= bbox[3]
+                            for la, lo in ((llat, llon), (rlat, rlon))):
+            stats["dropped_outside_bbox"] += 1
+            continue
+        if keep_cities and not (city[lid] in keep_cities and city[rid] in keep_cities):
+            stats["dropped_outside_cities"] += 1
+            continue
+        loc[lid], loc[rid] = (llat, llon), (rlat, rlon)
+        pairs.append((lid, rid, "A" if w == "left" else "B"))
 
     # assign every image (or every grid cell) to a split
     names = ["train", "val", "test"]
