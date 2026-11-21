@@ -10,6 +10,7 @@ only on the answer letter + end-of-turn token, score again, save the adapter.
   python smoke_test_local.py --max-steps 2 --n-eval 10          # quick check
 """
 import argparse
+import csv
 import json
 import os
 import random
@@ -21,7 +22,8 @@ os.environ.setdefault("USE_TORCH", "1")
 
 import torch
 from PIL import Image
-from transformers import (AutoModelForImageTextToText, AutoProcessor, Trainer, TrainingArguments)
+from transformers import (AutoModelForImageTextToText, AutoProcessor, Trainer, TrainerCallback,
+                          TrainingArguments)
 
 from evaluate_pairs import build_messages, score
 from prepare_place_pulse import BASELINE_PROMPT
@@ -54,7 +56,38 @@ def evaluate(model, processor, rows, id_a, id_b, tag):
            "pred_A_rate": pred.count("A") / n,
            "eval_seconds": round(time.time() - t, 1)}
     print(json.dumps(res), flush=True)
+    res["per_pair"] = [{"pair_id": r["pair_id"], "image_a": r["image_a"], "image_b": r["image_b"],
+                        "label": r["label"], "p_A": round(a, 4), "p_A_swapped": round(b, 4),
+                        "pred": x, "pred_swapped": y, "correct": int(x == r["label"]), "consistent": int(x != y)}
+                       for r, a, b, x, y in zip(rows, p, ps, pred, pred_sw)]
     return res
+
+
+def write_predictions(res, path):
+    cols = ["pair_id", "image_a", "image_b", "label", "p_A", "p_A_swapped", "pred", "pred_swapped",
+            "correct", "consistent"]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(res["per_pair"])
+
+
+class CheckpointEval(TrainerCallback):
+    """Every `every` steps: save the adapter to <out>/checkpoint-<step> and score the val pairs."""
+
+    def __init__(self, every, out, processor, rows, id_a, id_b):
+        self.every, self.out, self.processor, self.rows = every, out, processor, rows
+        self.id_a, self.id_b, self.results = id_a, id_b, []
+
+    def on_step_end(self, args, state, control, model=None, **kw):
+        if self.every and state.global_step % self.every == 0 and state.global_step < state.max_steps:
+            step = state.global_step
+            model.save_pretrained(os.path.join(self.out, f"checkpoint-{step}"))
+            res = evaluate(model, self.processor, self.rows, self.id_a, self.id_b, f"step {step}")
+            res.pop("per_pair")
+            res["step"] = step
+            self.results.append(res)
+            model.train()
 
 
 class PairCollator:
@@ -93,7 +126,9 @@ def main():
     ap.add_argument("--out", default=r"C:\Users\hai\data\runs\smoke_local")
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--n-train", type=int, default=800)
-    ap.add_argument("--n-eval", type=int, default=100)
+    ap.add_argument("--n-eval", type=int, default=100, help="val pairs to score; 0 = all")
+    ap.add_argument("--eval-every", type=int, default=0,
+                    help="save the adapter and score val every N steps (e.g. once per epoch); 0 = only at the end")
     ap.add_argument("--max-steps", type=int, default=50)
     ap.add_argument("--grad-accum", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -107,7 +142,7 @@ def main():
     random.Random(args.seed).shuffle(train_rows)
     train_rows = train_rows[: args.n_train]
     val_rows = [r for r in load_rows(os.path.join(args.data, "val.jsonl"), image_dir)
-                if not r["pair_id"].endswith("_swap")][: args.n_eval]
+                if not r["pair_id"].endswith("_swap")][: args.n_eval or None]
     print(f"{len(train_rows)} train pairs | {len(val_rows)} val pairs", flush=True)
 
     try:
@@ -130,6 +165,9 @@ def main():
     print(f"loaded in {t_load:.0f}s | reserved {torch.cuda.max_memory_reserved() / 2**30:.2f} GB", flush=True)
 
     baseline = evaluate(model, processor, val_rows, id_a, id_b, "baseline")
+    os.makedirs(args.out, exist_ok=True)
+    write_predictions(baseline, os.path.join(args.out, "predictions_baseline.csv"))
+    baseline.pop("per_pair")
 
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True,
@@ -157,7 +195,9 @@ def main():
         gradient_checkpointing_kwargs={"use_reentrant": False},
         seed=args.seed,
     )
-    trainer = Trainer(model=model, args=targs, train_dataset=train_rows, data_collator=PairCollator(processor))
+    ckpt = CheckpointEval(args.eval_every, args.out, processor, val_rows, id_a, id_b)
+    trainer = Trainer(model=model, args=targs, train_dataset=train_rows, data_collator=PairCollator(processor),
+                      callbacks=[ckpt])
     t = time.time()
     stats = trainer.train()
     t_train = time.time() - t
@@ -166,11 +206,15 @@ def main():
 
     after = evaluate(model, processor, val_rows, id_a, id_b, "after LoRA")
     peak = torch.cuda.max_memory_reserved() / 2**30
-    summary = {"baseline": baseline, "after": after,
+    write_predictions(after, os.path.join(args.out, "predictions_final.csv"))
+    after.pop("per_pair")
+    ckpt_eval_s = sum(r["eval_seconds"] for r in ckpt.results)
+    summary = {"baseline": baseline, "checkpoints": ckpt.results, "after": after,
                "accuracy_change_pp": round(100 * (after["accuracy"] - baseline["accuracy"]), 1),
                "losses": losses, "train_metrics": stats.metrics,
                "peak_vram_reserved_gb": round(peak, 2), "load_seconds": round(t_load),
-               "train_seconds": round(t_train), "total_seconds": round(time.time() - t0),
+               "train_seconds_excl_checkpoint_eval": round(t_train - ckpt_eval_s),
+               "checkpoint_eval_seconds": round(ckpt_eval_s), "total_seconds": round(time.time() - t0),
                "args": vars(args), "gpu": torch.cuda.get_device_name(0)}
     os.makedirs(args.out, exist_ok=True)
     model.save_pretrained(args.out)
