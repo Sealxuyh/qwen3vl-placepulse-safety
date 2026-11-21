@@ -1,0 +1,16 @@
+# data and weights never go to GitHub
+data/
+*.zip
+saves/
+runs/
+logs/
+checkpoints/
+data_pp2/
+*.safetensors
+*.bin
+# python / notebooks
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+# partial/duplicate dataset extraction at repo root
+place-pulse-2.0/
