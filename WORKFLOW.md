@@ -41,7 +41,7 @@ Human Place Pulse votes are noisy (people disagree, and 12.5% of safety votes ar
 **Swap augmentation.** Every training pair also appears with the images reversed and the label flipped (`_swap` rows in `train.jsonl`). Labels are exactly 50/50 A/B, so "always A" can't win, and the model is pushed toward order-independent answers. Val and test keep the original order. The evaluator does the swapping itself.
 
 **Hyperparameters in one line each.**
-- *learning rate*: step size. Too high and it learns the bias, not the content. 2e-5 to 1e-4 is the useful range for LoRA here.
+- *learning rate*: step size. Too high and it learns the bias, not the content. Default **5e-5** (cluster YAML); 1e-4 and 2e-5 are the sweep alternatives.
 - *effective batch*: `per_device_batch x grad_accum x n_gpus` examples per update (16 in the cluster config).
 - *steps per epoch*: train rows / effective batch. Our train file has 20,584 rows → ~1,290 steps per epoch at batch 16.
 - *epochs*: 1-3. One-token answers overfit quickly, so watch val loss.
@@ -120,13 +120,13 @@ Our local run *(measured, RTX 3080 Laptop 16 GB, 50 steps x 8 = 400 examples, lr
 Loss: 0.89 → 0.40 by step 10, then flat at ~0.33-0.35 to step 50. Peak VRAM 13.7 GB, ~12 s per step, 13 min total.
 
 How to read it: the loss went from "learning the format" to the coin-flip plateau and stayed there. The model learned to answer with one letter, not which image is safer. Meanwhile the LoRA nudged it toward "A" and made it less order-stable, which cost accuracy. This is normal for 400 examples at lr 1e-4 and is exactly why the smoke test isn't a result. Lessons carried into step 5:
-1. Start with a lower learning rate (5e-5, and try 2e-5).
+1. Use a lower learning rate: the cluster default is now 5e-5 (sweep 1e-4 and 2e-5).
 2. Train for at least one full epoch (~1,290 steps), not 50.
 3. Judge runs by val accuracy **and** swap consistency and A-rate, not by train loss.
 
 ## Step 5. Fine-tune on the cluster
 ```bash
-sbatch cluster/train_slurm.sh                   # default config -> saves/qwen3vl-8b-pp2-lora, scored on val
+sbatch cluster/train_slurm.sh                   # default config (lr 5e-5) -> saves/qwen3vl-8b-pp2-lora, scored on val
 ```
 Each job trains with LLaMA-Factory (`cluster/qwen3vl_8b_lora_sft.yaml`), then runs `evaluate_pairs.py` on val into `<RUN>/eval_val/`.
 
@@ -138,7 +138,7 @@ What to check in the first run's log before launching more:
 Then a small sweep, scored **on validation only**. Each run is one job with overrides:
 ```bash
 RUN=saves/lr2e-5  LF_ARGS="learning_rate=2e-5"            sbatch cluster/train_slurm.sh
-RUN=saves/lr5e-5  LF_ARGS="learning_rate=5e-5"            sbatch cluster/train_slurm.sh
+RUN=saves/lr1e-4  LF_ARGS="learning_rate=1e-4"            sbatch cluster/train_slurm.sh
 RUN=saves/ep1     LF_ARGS="num_train_epochs=1"            sbatch cluster/train_slurm.sh
 RUN=saves/r32     LF_ARGS="lora_rank=32 lora_alpha=64"    sbatch cluster/train_slurm.sh
 RUN=saves/vision  LF_ARGS="freeze_vision_tower=false"     sbatch cluster/train_slurm.sh
