@@ -52,7 +52,7 @@ gradient_checkpointing: true
 ddp_timeout: 180000000
 seed: 42
 
-### eval (loss on the validation pairs; accuracy comes from ../evaluate_pairs.py)
+### eval (loss on the validation pairs; accuracy comes from python -m ppsafety.scoring)
 per_device_eval_batch_size: 8
 eval_strategy: steps
 eval_steps: 200

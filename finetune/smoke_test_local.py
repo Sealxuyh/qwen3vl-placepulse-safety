@@ -6,84 +6,64 @@ Mirrors qwen3vl_8b_qlora_colab_kaggle.ipynb without Unsloth, so it runs on nativ
 orders), add LoRA to the language model only, train a few steps on train.jsonl with the loss
 only on the answer letter + end-of-turn token, score again, save the adapter.
 
-  python smoke_test_local.py --data C:/Users/hai/data/pp2-safety --out C:/Users/hai/data/runs/smoke_local
-  python smoke_test_local.py --max-steps 2 --n-eval 10          # quick check
+  python -m finetune.smoke_test_local --data C:/Users/hai/data/pp2-safety --out C:/Users/hai/data/runs/smoke_local
+  python -m finetune.smoke_test_local --max-steps 2 --n-eval 10          # quick check
+  python -m finetune.smoke_test_local --max-steps 300 --eval-every 100 --n-eval 0 --lr 5e-5   # 3 epochs on 800 rows
 """
 import argparse
-import csv
 import json
 import os
 import random
+import sys
 import time
 
 # keep transformers from importing TensorFlow/Keras if they are installed in the same env
 os.environ.setdefault("USE_TF", "0")
 os.environ.setdefault("USE_TORCH", "1")
+# allow `python finetune/smoke_test_local.py` without `pip install -e .`
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import torch
-from PIL import Image
-from transformers import (AutoModelForImageTextToText, AutoProcessor, Trainer, TrainerCallback,
+import torch  # noqa: E402
+from PIL import Image  # noqa: E402
+from transformers import (AutoModelForImageTextToText, AutoProcessor, Trainer, TrainerCallback,  # noqa: E402
                           TrainingArguments)
 
-from evaluate_pairs import build_messages, score
-from prepare_place_pulse import BASELINE_PROMPT
+from ppsafety import scoring  # noqa: E402
+from ppsafety.prompts import BASELINE_PROMPT  # noqa: E402
+from ppsafety.scoring import build_messages  # noqa: E402
 
 MODEL = "unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit"   # pre-quantized 4-bit Qwen/Qwen3-VL-8B-Instruct
-FALLBACK_PROCESSOR = "Qwen/Qwen3-VL-8B-Instruct"
+FALLBACK_PROCESSOR = scoring.DEFAULT_MODEL
 LORA_TARGETS = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$"
 
 
-def load_rows(path, image_dir):
-    rows = [json.loads(l) for l in open(path, encoding="utf-8")]
-    for r in rows:  # re-point image paths to image_dir by file name (paths may come from another machine)
-        for k in ("image_a", "image_b"):
-            if not os.path.exists(r[k]):
-                r[k] = os.path.join(image_dir, os.path.basename(r[k].replace("\\", "/")))
-    return rows
-
-
-def evaluate(model, processor, rows, id_a, id_b, tag):
-    model.eval()
+def evaluate(model, processor, rows, tag):
+    """Baseline-prompt scoring with the shared method (ppsafety.scoring), batch size 1."""
     t = time.time()
-    p = score(model, processor, [(r["image_a"], r["image_b"]) for r in rows], id_a, id_b, 1, BASELINE_PROMPT)
-    ps = score(model, processor, [(r["image_b"], r["image_a"]) for r in rows], id_a, id_b, 1, BASELINE_PROMPT)
-    pred = ["A" if x >= 0.5 else "B" for x in p]
-    pred_sw = ["A" if x >= 0.5 else "B" for x in ps]
-    n = len(rows)
-    res = {"tag": tag, "n": n,
-           "accuracy": sum(a == r["label"] for a, r in zip(pred, rows)) / n,
-           "swap_consistency": sum(a != b for a, b in zip(pred, pred_sw)) / n,
-           "pred_A_rate": pred.count("A") / n,
-           "eval_seconds": round(time.time() - t, 1)}
+    p, ps = scoring.score_rows(model, processor, rows, BASELINE_PROMPT, batch_size=1)
+    res, per_pair = scoring.metrics(rows, p, ps)
+    res = {"tag": tag, **res, "eval_seconds": round(time.time() - t, 1)}
     print(json.dumps(res), flush=True)
-    res["per_pair"] = [{"pair_id": r["pair_id"], "image_a": r["image_a"], "image_b": r["image_b"],
-                        "label": r["label"], "p_A": round(a, 4), "p_A_swapped": round(b, 4),
-                        "pred": x, "pred_swapped": y, "correct": int(x == r["label"]), "consistent": int(x != y)}
-                       for r, a, b, x, y in zip(rows, p, ps, pred, pred_sw)]
+    res["per_pair"] = per_pair
     return res
 
 
 def write_predictions(res, path):
-    cols = ["pair_id", "image_a", "image_b", "label", "p_A", "p_A_swapped", "pred", "pred_swapped",
-            "correct", "consistent"]
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=cols)
-        w.writeheader()
-        w.writerows(res["per_pair"])
+    scoring.write_predictions(res["per_pair"], path)
 
 
 class CheckpointEval(TrainerCallback):
     """Every `every` steps: save the adapter to <out>/checkpoint-<step> and score the val pairs."""
 
-    def __init__(self, every, out, processor, rows, id_a, id_b):
+    def __init__(self, every, out, processor, rows):
         self.every, self.out, self.processor, self.rows = every, out, processor, rows
-        self.id_a, self.id_b, self.results = id_a, id_b, []
+        self.results = []
 
     def on_step_end(self, args, state, control, model=None, **kw):
         if self.every and state.global_step % self.every == 0 and state.global_step < state.max_steps:
             step = state.global_step
             model.save_pretrained(os.path.join(self.out, f"checkpoint-{step}"))
-            res = evaluate(model, self.processor, self.rows, self.id_a, self.id_b, f"step {step}")
+            res = evaluate(model, self.processor, self.rows, f"step {step}")
             res.pop("per_pair")
             res["step"] = step
             self.results.append(res)
@@ -138,11 +118,10 @@ def main():
 
     t0 = time.time()
     image_dir = os.path.join(args.data, "images")
-    train_rows = load_rows(os.path.join(args.data, "train.jsonl"), image_dir)
+    train_rows = scoring.load_rows(os.path.join(args.data, "train.jsonl"), image_dir, drop_swaps=False)
     random.Random(args.seed).shuffle(train_rows)
     train_rows = train_rows[: args.n_train]
-    val_rows = [r for r in load_rows(os.path.join(args.data, "val.jsonl"), image_dir)
-                if not r["pair_id"].endswith("_swap")][: args.n_eval or None]
+    val_rows = scoring.load_rows(os.path.join(args.data, "val.jsonl"), image_dir, limit=args.n_eval or None)
     print(f"{len(train_rows)} train pairs | {len(val_rows)} val pairs", flush=True)
 
     try:
@@ -155,16 +134,13 @@ def main():
         if hasattr(processor.image_processor, "size"):
             processor.image_processor.size["longest_edge"] = args.max_pixels
     processor.tokenizer.padding_side = "left"
-    tok = processor.tokenizer
-    id_a = tok.encode("A", add_special_tokens=False)[0]
-    id_b = tok.encode("B", add_special_tokens=False)[0]
 
     model = AutoModelForImageTextToText.from_pretrained(
         args.model, torch_dtype=torch.bfloat16, attn_implementation="sdpa", device_map="cuda:0")
     t_load = time.time() - t0
     print(f"loaded in {t_load:.0f}s | reserved {torch.cuda.max_memory_reserved() / 2**30:.2f} GB", flush=True)
 
-    baseline = evaluate(model, processor, val_rows, id_a, id_b, "baseline")
+    baseline = evaluate(model, processor, val_rows, "baseline")
     os.makedirs(args.out, exist_ok=True)
     write_predictions(baseline, os.path.join(args.out, "predictions_baseline.csv"))
     baseline.pop("per_pair")
@@ -195,7 +171,7 @@ def main():
         gradient_checkpointing_kwargs={"use_reentrant": False},
         seed=args.seed,
     )
-    ckpt = CheckpointEval(args.eval_every, args.out, processor, val_rows, id_a, id_b)
+    ckpt = CheckpointEval(args.eval_every, args.out, processor, val_rows)
     trainer = Trainer(model=model, args=targs, train_dataset=train_rows, data_collator=PairCollator(processor),
                       callbacks=[ckpt])
     t = time.time()
@@ -204,7 +180,7 @@ def main():
     losses = [{"step": h["step"], "loss": h["loss"]} for h in trainer.state.log_history if "loss" in h]
     print("losses:", losses, flush=True)
 
-    after = evaluate(model, processor, val_rows, id_a, id_b, "after LoRA")
+    after = evaluate(model, processor, val_rows, "after LoRA")
     peak = torch.cuda.max_memory_reserved() / 2**30
     write_predictions(after, os.path.join(args.out, "predictions_final.csv"))
     after.pop("per_pair")

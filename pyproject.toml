@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppsafety"
+version = "0.1.0"
+description = "Shared data prep, scoring and comparison for the Qwen3-VL Place Pulse 2.0 safety study (fine-tuning vs prompt optimization)"
+requires-python = ">=3.10"
+# Data prep, city_stats and compare need only the standard library.
+# Scoring needs the model stack; install it with: pip install -e ".[model]"
+dependencies = []
+
+[project.optional-dependencies]
+model = ["torch", "transformers>=4.57", "accelerate", "peft", "bitsandbytes", "pillow"]
+
+[tool.setuptools]
+packages = ["ppsafety"]

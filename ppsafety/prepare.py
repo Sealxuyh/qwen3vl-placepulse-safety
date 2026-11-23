@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Turn Place Pulse 2.0 safety votes into pairwise A/B training files for Qwen3-VL.
 
+  python -m ppsafety.prepare --votes DATA/votes.tsv --images DATA/images --out data_pp2 --split city ...
+
 Inputs
   --votes      Place Pulse 2.0 votes, in either format (detected from the header):
                - raw MIT export votes.tsv (choice,left,right,study_id,...) with studies.tsv
@@ -39,14 +41,8 @@ import random
 import re
 from collections import Counter
 
-from pp_votes import iter_votes
-
-BASELINE_PROMPT = (
-    "You are evaluating perceived streetscape safety. You will be shown two street view "
-    "images, Image A and Image B. Based only on the visible streetscape environment, "
-    "determine which location appears safer. Return only 'A' if Image A appears safer "
-    "or 'B' if Image B appears safer."
-)
+from ppsafety.prompts import BASELINE_PROMPT
+from ppsafety.votes import iter_votes
 
 ID_RE = re.compile(r"[0-9a-f]{24}", re.IGNORECASE)
 

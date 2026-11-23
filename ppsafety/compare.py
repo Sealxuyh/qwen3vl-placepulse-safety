@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Paired comparison of two runs scored on the same test pairs (evaluate_pairs.py outputs).
+"""Paired comparison of two runs scored on the same pairs (predictions.csv from ppsafety.scoring).
 
-  python compare_runs.py runs/baseline_test/predictions.csv runs/lora_test/predictions.csv
+  python -m ppsafety.compare results/baseline/test/predictions.csv results/finetune/ft_s1_test/predictions.csv
 
 Prints both accuracies, the difference in percentage points with a paired bootstrap 95% CI,
 the exact McNemar test (the right test for paired right/wrong outcomes), and the paired t-test
@@ -15,7 +15,7 @@ import random
 
 
 def load(path):
-    with open(path, newline="") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         return {r["pair_id"]: int(r["correct"]) for r in csv.DictReader(f)}
 
 

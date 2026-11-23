@@ -1,107 +1,83 @@
-# Fine-tuning Qwen3-VL-8B for Place Pulse 2.0 pairwise safety
+# Fine-tuning vs prompt optimization for perceived street safety (Qwen3-VL, Place Pulse 2.0)
 
-Model: **`Qwen/Qwen3-VL-8B-Instruct`** (the Instruct variant, not "Thinking", so the answer is a bare `A`/`B` with no reasoning block).
-Method: **LoRA / QLoRA**, matching the proposal. Defaults chosen here:
+CSE 8803 project (Yuhan and Hyebin).
 
-| Stage | Toolkit | Precision | Why |
-|---|---|---|---|
-| Free test (Colab / Kaggle) | **Unsloth** | QLoRA, 4-bit base | Only way an 8B VLM trains comfortably on a 16 GB T4 |
-| Cluster | **LLaMA-Factory** (+ DeepSpeed ZeRO-2) | LoRA, bf16 base | Config-file driven, native Qwen3-VL template, multi-GPU with no code |
+## The study
 
-Both use the **same data, prompt and answer format**, so the notebook is a faithful dry run of the cluster job.
+**Question.** A multimodal LLM can judge which of two street-view images looks safer, but how well does it agree with people? We compare two ways of adapting **Qwen3-VL-8B-Instruct** to human safety perceptions: changing the model's weights (LoRA fine-tuning) and changing only the instruction (prompt optimization).
 
-**Start with [WORKFLOW.md](WORKFLOW.md)** for the full order of steps, from baseline to final test comparison.
+**Task.** Each item is one Place Pulse 2.0 vote: two street-view images from North American cities and the answer a person gave to "which place looks safer?". The model answers `A` or `B`. Ties are dropped.
 
-## Files
+**Four configurations**, all scored on the same frozen test set with the same scoring method:
 
-| File | What it does |
-|---|---|
-| `city_stats.py` | Per-city image and comparison counts, plus expected split sizes for a region. |
-| `prepare_place_pulse.py` | `votes.csv` + image folder -> `train/val/test.jsonl` and LLaMA-Factory json. Keeps `safety`, drops ties, optional city bbox, spatial or random split, adds A/B-swapped copies of train pairs. |
-| `qwen3vl_8b_qlora_colab_kaggle.ipynb` | Free-GPU smoke test: baseline score -> short QLoRA run -> score again -> save adapter. |
-| `cluster/setup_env.sh` | One-time venv + LLaMA-Factory + model download. |
-| `cluster/train_slurm.sh` | SLURM job: prepare data, train, score val with and without the adapter. |
-| `cluster/qwen3vl_8b_lora_sft.yaml` | Training hyperparameters (LoRA r=16, lr 1e-4, 2 epochs, bf16, ZeRO-2). |
-| `cluster/dataset_info.json`, `cluster/ds_z2.json` | Dataset registration and DeepSpeed config for LLaMA-Factory. |
-| `cluster/eval_slurm.sh` | SLURM job: score one configuration (baseline, adapter, or another prompt) on val or test. |
-| `compare_runs.py` | Paired comparison of two runs on the same test pairs: difference with 95% CI, McNemar, preregistered t-test. |
-| `evaluate_pairs.py` | Primary metric (pairwise accuracy) + order-swap consistency + A-rate, for base or base+LoRA. Writes per-pair CSV for the paired test. |
+| Configuration | Prompt | Weights |
+|---|---|---|
+| Baseline | preregistered fixed prompt (`prompts/baseline.txt`) | original |
+| Prompt optimization | optimized prompt (`prompts/optimized.txt`) | original |
+| Fine-tuning | preregistered fixed prompt | + LoRA adapter |
+| Combined (optional) | optimized prompt | + LoRA adapter |
 
-## Data format
+**Primary metric.** Pairwise accuracy: the share of test pairs where the model picks the same image as the voter. The model's answer is read from its next-token probability of `A` vs `B`, so every pair gets a valid answer. Each pair is also scored with the images swapped, which gives the secondary metric *swap consistency* (order stability) and the *A-rate* (position bias).
 
-One training example = one Place Pulse comparison, two images, one-letter answer. The fixed baseline prompt from your preregistration is used verbatim, so the fine-tuned model is evaluated exactly like the baseline.
+**Decision rule (preregistered).** A configuration counts as an improvement over the baseline if its test accuracy is at least 2 percentage points higher and the paired test gives p < 0.05. `python -m ppsafety.compare` reports the difference with a 95% CI, McNemar's exact test and the preregistered paired t-test.
 
-LLaMA-Factory (sharegpt, one `<image>` per entry in `images`, in order):
-```json
-{"messages": [
-   {"role": "user", "content": "Image A: <image>\nImage B: <image>\nYou are evaluating perceived streetscape safety. ... Return only 'A' if Image A appears safer or 'B' if Image B appears safer."},
-   {"role": "assistant", "content": "A"}],
- "images": ["/path/left.JPG", "/path/right.JPG"]}
+**Data.** North America, 15 cities, whole cities held out: train 10,292 pairs (20,584 with A/B-swapped copies), validation 644 pairs (Denver, Portland), test 5,603 pairs (Atlanta, Houston, Montreal, Philadelphia).
+
+## Repository map
+
 ```
-Unsloth / HF (same thing as content blocks): `[text "Image A: ", image, text "\nImage B: ", image, text "\n" + prompt]` -> assistant `"A"`.
+ppsafety/        shared and frozen: votes, prepare (splits), city_stats, prompts, scoring, compare
+prompts/         baseline.txt (frozen); optimized.txt is added by the prompt track at the end
+finetune/        fine-tuning track (Yuhan): local smoke test, Colab/Kaggle notebook, cluster/ jobs
+prompt_opt/      prompt optimization track (Hyebin): candidates/, score_prompts.py
+docs/            WORKFLOW.md (step-by-step plan), COLLABORATION.md (rules, ownership, git workflow), PACE_ICE.md (cluster setup)
+results/         run outputs, gitignored except README.md
+tests/           checks on the frozen pieces
+```
 
-Choices baked in:
-- **Swap augmentation on train only.** Each train pair also appears with images reversed and the label flipped. This balances A/B 50/50 and directly targets the order-reversal stability you plan to measure. Val/test keep the original order; `evaluate_pairs.py` scores both orders itself.
-- **Loss only on the answer token** (LLaMA-Factory does this by default; the notebook sets `train_on_responses_only`).
-- **Scoring by logits, not free text.** The evaluator compares the next-token logits of `A` vs `B`. That is greedy decoding restricted to the two legal answers, so there are no unparseable outputs and you also get a probability per pair.
-- **Spatial split is strict.** Images are assigned to train/val/test by ~1 km grid cell, and a pair is kept only if both images fall in the same split. That kills leakage but keeps only about r² of the pairs in a split of share r (a 15% test split keeps ~2% of pairs). Check `split_summary.json`; if test is too small for a 2 pp effect, raise the test ratio, or use `--split random` (images disjoint, not areas) or `--split pair` (no drops, but images can repeat across splits). Hyebin's data prep can replace this script entirely; the other files only need `train/val/test.jsonl` with `image_a, image_b, label, pair_id`.
+Start with [docs/COLLABORATION.md](docs/COLLABORATION.md) for the rules both tracks follow, then [docs/WORKFLOW.md](docs/WORKFLOW.md) for the full plan.
 
-## Choosing the study area (Place Pulse 2.0)
-
-Place Pulse paired images from the whole 56-city pool, so most comparisons mix two cities. A single city has only on the order of 100-600 comparisons with both images inside it (estimate), which is too few. A region works: North America has roughly 30-40k non-tie safety comparisons with both images in the region.
-
-Recommended: **North America, whole cities held out for test.** Put about 35% of the region's images in the test cities (Atlanta is a natural one) and about 15% in validation cities. Expected sizes: about 4k test pairs and about 9k train pairs (18k with swaps).
+## Setup
 
 ```bash
-python city_stats.py --votes votes.csv --images images/          # per-city counts + expected split sizes
-python prepare_place_pulse.py --votes votes.csv --images images/ --out pp2-na \
+conda create -n cse8803 python=3.11 && conda activate cse8803     # or use an existing env
+pip install torch --index-url https://download.pytorch.org/whl/cu126   # match your CUDA driver
+pip install -e ".[model]"            # the ppsafety package + transformers, peft, bitsandbytes, accelerate
+python tests/test_prompts.py         # sanity check
+```
+Data prep, `city_stats` and `compare` need only the standard library (`pip install -e .`). Data never goes in the repo; keep the images outside synced folders (for example `C:\Users\<you>\data\place-pulse-2.0`).
+
+Build the splits (same arguments for everyone):
+```bash
+python -m ppsafety.prepare --votes DATA/votes.tsv --images DATA/images --out data_pp2 \
   --cities "atlanta,boston,chicago,denver,houston,losangeles,minneapolis,montreal,newyork,philadelphia,portland,sanfrancisco,toronto,washingtondc,seattle" \
   --split city --test-cities "atlanta,houston,montreal,philadelphia" --val-cities "denver,portland"
 ```
-The city names come from image file names (`<lat>_<lon>_<id>_<City>.JPG`); run `city_stats.py` first to see the exact spellings and choose test cities that add up to about 35% of the images.
 
-## GPU memory (estimates, not measured on your data)
+## Quickstart by track
 
-Place Pulse images are ~400x300, which Qwen3-VL turns into roughly 120 visual tokens each, so a pair plus the prompt is only ~350 tokens. Sequence length is not the bottleneck; model weights are.
-
-| Setup | Weights | Training total (batch 4, grad. checkpointing) | Fits on |
-|---|---|---|---|
-| QLoRA, 4-bit (Unsloth) | ~6-7 GB | ~9-12 GB | **Colab/Kaggle T4 16 GB** (fp16) |
-| QLoRA, 4-bit (LLaMA-Factory, `quantization_bit: 4`) | ~6-7 GB | ~12-16 GB | 16-24 GB cards |
-| LoRA, bf16 | ~17-18 GB | ~24-32 GB | A100 40/80 GB, H100, L40S 48 GB |
-| Full fine-tune, bf16 + AdamW | ~140 GB of states | — | Several 80 GB GPUs with ZeRO-3; not needed for this project |
-
-- **Kaggle P100: avoid.** Current PyTorch CUDA 12.8+ wheels and bitsandbytes dropped Pascal (sm_60) support, so pick "GPU T4 x2" (Unsloth's free version uses one of the two).
-- T4 has no bf16; the notebook switches to fp16 automatically. The cluster config assumes bf16 (Ampere or newer); on V100 set `bf16: false` and `fp16: true`.
-- If the cluster only gives you 24 GB cards, uncomment `quantization_bit: 4` in the YAML.
-
-## How to run
-
-### 1. Free-GPU smoke test
-1. Locally (or in a Colab cell): `python prepare_place_pulse.py --votes votes.csv --images images/ --out pp2-safety --bbox "min_lat,min_lon,max_lat,max_lon"`
-2. Upload `pp2-safety/train.jsonl`, `pp2-safety/val.jsonl` and an `images/` folder (at least the images those files reference) as a private Kaggle dataset or to Google Drive.
-3. Open `qwen3vl_8b_qlora_colab_kaggle.ipynb`, set `DATA_DIR`, Run all.
-
-What "working" looks like: baseline accuracy printed, training loss going down, accuracy and swap consistency printed again, adapter saved. 60 steps on 800 pairs is a pipeline check, not a result.
-
-### 2. Cluster
+**Baseline (either of us)**
 ```bash
-# copy this folder to the cluster, then once:
-bash cluster/setup_env.sh
-# build data_pp2/ with prepare_place_pulse.py (WORKFLOW.md step 2), edit the #SBATCH lines, then:
-sbatch cluster/train_slurm.sh
+python -m ppsafety.scoring --data data_pp2/val.jsonl --images DATA/images --out results/baseline/val
 ```
-More GPUs: change `--gres=gpu:N`; the script launches torchrun over all of them and ZeRO-2 shards the optimizer. Keep the effective batch (`per_device_train_batch_size x gradient_accumulation_steps x N`) near 16-64.
 
-Final numbers: once hyperparameters are frozen on val, score each configuration on test once with `cluster/eval_slurm.sh` and compare runs with `compare_runs.py` (WORKFLOW.md step 7).
+**Prompt optimization** ([prompt_opt/README.md](prompt_opt/README.md))
+```bash
+python -m prompt_opt.score_prompts --prompts prompt_opt/candidates --data data_pp2/val.jsonl \
+    --images DATA/images --out results/prompt_opt/round1_val
+```
 
-## What to tune (on val only)
+**Fine-tuning** ([finetune/README.md](finetune/README.md))
+```bash
+python -m finetune.smoke_test_local --data <pp2-safety folder> --max-steps 300 --eval-every 100 --n-eval 0 --lr 5e-5 --out <run folder>
+sbatch finetune/cluster/train_slurm.sh          # real runs on the cluster
+```
+On PACE ICE, set up with [docs/PACE_ICE.md](docs/PACE_ICE.md) first.
 
-1. Learning rate 5e-5 / 1e-4 / 2e-4 and epochs 1-3 (watch val loss; one-token labels overfit quickly).
-2. LoRA rank 8 / 16 / 32.
-3. `freeze_vision_tower: false` (or `finetune_vision_layers=True` in the notebook): lets the vision encoder adapt to street-scene cues. More memory, often worth one ablation for a perception task.
-4. Training set size (one city vs more cities) if the 30-50 GPU-hour budget allows.
-
-## Sources checked (Oct 2026)
-- Unsloth Qwen3-VL (8B) vision notebook: https://github.com/unslothai/notebooks/blob/main/nb/Qwen3_VL_(8B)-Vision.ipynb (model id `unsloth/Qwen3-VL-8B-Instruct-unsloth-bnb-4bit`, pinned `transformers==4.57.6`, `trl==0.22.2`)
-- LLaMA-Factory Qwen3-VL example `examples/train_lora/qwen3vl_lora_sft.yaml`, template `qwen3_vl_nothink`, multimodal format in `data/README.md`: https://github.com/hiyouga/LlamaFactory
+**Final comparison (once per configuration, on test)**
+```bash
+python -m ppsafety.scoring --data data_pp2/test.jsonl --out results/baseline/test
+python -m ppsafety.scoring --data data_pp2/test.jsonl --prompt-file prompts/optimized.txt --out results/prompt_opt/optimized_test
+python -m ppsafety.scoring --data data_pp2/test.jsonl --adapter saves/final_s1 --out results/finetune/ft_s1_test
+python -m ppsafety.compare results/baseline/test/predictions.csv results/finetune/ft_s1_test/predictions.csv
+```

@@ -5,7 +5,7 @@ Place Pulse paired images from the whole 56-city pool, so most comparisons mix t
 What matters for a study area is how many comparisons have BOTH images inside it, and how
 many survive an image-disjoint train/val/test split. This prints exactly that.
 
-  python city_stats.py --votes votes.tsv --images images/ [--region "boston,newyork,chicago,..."]
+  python -m ppsafety.city_stats --votes votes.tsv --images images/ [--region "boston,newyork,chicago,..."]
 
 --votes accepts the raw MIT export votes.tsv (studies.tsv must sit next to it) or the
 Dubey votes.csv; the format is detected from the header.
@@ -14,8 +14,8 @@ import argparse
 import os
 from collections import Counter
 
-from pp_votes import iter_votes
-from prepare_place_pulse import city_from_name, index_images
+from ppsafety.prepare import city_from_name, index_images
+from ppsafety.votes import iter_votes
 
 # spellings as they appear in the image file names (no spaces), e.g. ..._NewYork.JPG -> "newyork"
 NORTH_AMERICA = ["atlanta", "boston", "chicago", "denver", "houston", "losangeles", "minneapolis",
