@@ -1,9 +1,0 @@
-# Review routing for pull requests (see docs/COLLABORATION.md).
-# Shared, frozen pieces: both owners review.
-/ppsafety/    @Sealxuyh @hbinfromk
-/prompts/     @Sealxuyh @hbinfromk
-/docs/        @Sealxuyh @hbinfromk
-/tests/       @Sealxuyh @hbinfromk
-# Track folders
-/finetune/    @Sealxuyh
-/prompt_opt/  @hbinfromk

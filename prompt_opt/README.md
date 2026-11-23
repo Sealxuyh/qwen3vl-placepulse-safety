@@ -10,7 +10,7 @@ Goal: find an instruction prompt that makes the **unchanged** Qwen3-VL-8B-Instru
 4. **The final prompt goes in `prompts/optimized.txt`.** It is scored once on test with the same command as every other configuration:
    `python -m ppsafety.scoring --data data_pp2/test.jsonl --prompt-file prompts/optimized.txt --out results/prompt_opt/optimized_test`
 5. **The combined condition** is the fine-tuned adapter plus `prompts/optimized.txt`, scored the same way with `--adapter`.
-6. Don't edit anything in `ppsafety/` or `prompts/baseline.txt`. If something there seems wrong, open an issue or a pull request and we decide together.
+6. Don't edit anything in `ppsafety/` or `prompts/baseline.txt`. If something there seems wrong, tell Yuhan first, since it changes both tracks' results.
 
 ## Scoring candidates
 

@@ -1,6 +1,6 @@
 # results/
 
-Run outputs. Everything here except this file is gitignored (predictions contain image paths and can be large). Share final tables through the paper or a pull request that adds a small summary, not raw outputs.
+Run outputs. Everything here except this file is gitignored (predictions contain image paths and can be large). Share final tables through the paper or a small committed summary, not raw outputs.
 
 Layout: `results/<track>/<run name>/`, each with
 

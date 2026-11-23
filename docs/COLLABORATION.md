@@ -14,7 +14,7 @@ Two tracks share one data pipeline and one scoring method. The comparison is onl
 | `prompt_opt/` | Hyebin, @hbinfromk | prompt optimization: candidates, `score_prompts.py`, round log |
 | `results/` | both | run outputs (gitignored), see `results/README.md` |
 
-Shared folders change only through a pull request that both of us approve. `.github/CODEOWNERS` requests the right reviewers automatically.
+Each of us works independently in our own track folder; no reviews are required. Shared folders change rarely, and whoever changes one tells the other (see the git workflow below).
 
 ## What is frozen
 
@@ -40,10 +40,14 @@ These are fixed since the splits were made. Changing any of them changes every r
 
 ## Git workflow
 
-1. Never commit to `main` directly. Make a branch per piece of work: `pe/<topic>` for prompt optimization, `ft/<topic>` for fine-tuning, `shared/<topic>` for anything in `ppsafety/`, `prompts/` or `tests/`.
-2. Open a pull request into `main`. Changes to shared folders (`ppsafety/`, `prompts/`, `docs/`, `tests/`) need approval from both of us; changes inside your own track folder can be merged by you.
-3. Never commit data, images, model weights, adapters or run outputs. `.gitignore` covers `data/`, `saves/`, `results/*`, `*.zip`, `*.safetensors`. Check `git status` before committing.
-4. Before a pull request that touches shared code, run `python tests/test_prompts.py`.
+No reviews are required. Each of us commits and pushes directly to `main`.
+
+1. **Work in your own folder**: `finetune/` is Yuhan's (@Sealxuyh), `prompt_opt/` is Hyebin's (@hbinfromk). Because the folders don't overlap, pushes never collide.
+2. **Always `git pull` before you start and again before you push.**
+3. **Shared folders** (`ppsafety/`, `prompts/`, `docs/`, `tests/`): keep changes rare, and send the other person a one-line note whenever you change one. Run `python tests/test_prompts.py` first.
+4. **Never change the frozen parts** listed above: the test split, the baseline prompt text, the scoring method, or the Image A / Image B framing.
+5. **Never commit data, images, model weights, adapters or run outputs.** `.gitignore` covers `data/`, `saves/`, `results/*`, `*.zip`, `*.safetensors`. Check `git status` before committing.
+6. Branches and pull requests are optional, for example to try something out before putting it on `main`.
 
 ## Run naming
 

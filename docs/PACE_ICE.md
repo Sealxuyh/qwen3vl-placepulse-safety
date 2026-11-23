@@ -74,7 +74,7 @@ Edit the #SBATCH lines at the top of finetune/cluster/train_slurm.sh and finetun
 - Time: ICE caps job length (check). train_slurm.sh asks for 8 hours; that should cover one 2-epoch run on an H100/A100 (estimate; the first run's log gives the real time per epoch).
 - The partition and account lines are commented out (`##SBATCH`); leave them that way unless ICE requires them (check).
 
-DATA comes from your environment (step 4), so the scripts need no path edits. Commit the #SBATCH changes on a branch (for example `ft/pace-config`).
+DATA comes from your environment (step 4), so the scripts need no path edits. Commit the #SBATCH changes and push them to main, so the settings are saved.
 
 Quick interactive test before submitting jobs (check the GPU name):
 
