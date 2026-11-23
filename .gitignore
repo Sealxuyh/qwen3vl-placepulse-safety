@@ -239,3 +239,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# run outputs: only results/README.md is tracked
+results/*
+!results/README.md
+*.egg-info/
