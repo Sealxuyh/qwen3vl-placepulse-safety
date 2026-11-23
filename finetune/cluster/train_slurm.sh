@@ -1,6 +1,6 @@
 #!/bin/bash
 # SLURM job: LoRA fine-tune Qwen3-VL-8B-Instruct with LLaMA-Factory, then score the validation pairs.
-# Submit from the qwen-vl-finetune folder:   sbatch cluster/train_slurm.sh
+# Submit from the repo root:   sbatch finetune/cluster/train_slurm.sh
 # Change partition/account/GPU type to what your cluster offers (see `sinfo`).
 #SBATCH --job-name=qwen3vl-pp2-lora
 #SBATCH --nodes=1
@@ -17,7 +17,7 @@ mkdir -p logs
 
 # ---------- paths (edit) ----------
 ENV_DIR=${ENV_DIR:-$HOME/envs/qwenvl}
-DATA=${DATA:-$PWD/data_pp2}             # output of prepare_place_pulse.py (workflow step 2)
+DATA=${DATA:-$PWD/data_pp2}             # output of python -m ppsafety.prepare (docs/WORKFLOW.md step 2)
 RUN=${RUN:-$PWD/saves/qwen3vl-8b-pp2-lora}
 LF_ARGS=${LF_ARGS:-}                    # extra overrides, e.g. "learning_rate=5e-5 lora_rank=32 seed=1"
 export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
@@ -26,14 +26,14 @@ export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
 # module load anaconda3
 source "$ENV_DIR/bin/activate"
 nvidia-smi
-cp cluster/dataset_info.json "$DATA/llamafactory/"
+cp finetune/cluster/dataset_info.json "$DATA/llamafactory/"
 
 # 1) train (torchrun over all GPUs SLURM gave this job)
 NGPU=$(nvidia-smi -L | wc -l)
-cd cluster
+cd finetune/cluster
 FORCE_TORCHRUN=1 NPROC_PER_NODE=$NGPU llamafactory-cli train qwen3vl_8b_lora_sft.yaml \
   dataset_dir="$DATA/llamafactory" output_dir="$RUN" $LF_ARGS
-cd ..
+cd ../..
 
 # 2) score on validation only; the test split is scored once at the end (workflow step 7)
-python evaluate_pairs.py --data "$DATA/val.jsonl" --adapter "$RUN" --out "$RUN/eval_val"
+python -m ppsafety.scoring --data "$DATA/val.jsonl" --adapter "$RUN" --out "results/finetune/$(basename "$RUN")_val"

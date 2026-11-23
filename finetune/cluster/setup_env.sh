@@ -2,6 +2,7 @@
 # One-time environment setup on the cluster (run on a login node, or an interactive GPU node
 # if login nodes have no internet/CUDA). Adjust the module line to your cluster.
 set -euo pipefail
+REPO=$(cd "$(dirname "$0")/../.." && pwd)   # this repository
 
 # module load anaconda3            # e.g. on Georgia Tech PACE/ICE; check `module avail`
 ENV_DIR=${ENV_DIR:-$HOME/envs/qwenvl}
@@ -17,7 +18,8 @@ mkdir -p "$WORK" && cd "$WORK"
 cd LlamaFactory
 pip install -e .
 pip install -r requirements/metrics.txt -r requirements/deepspeed.txt
-pip install bitsandbytes peft        # QLoRA option + evaluate_pairs.py
+pip install bitsandbytes peft        # QLoRA option + ppsafety.scoring
+pip install -e "$REPO"               # the shared ppsafety package (python -m ppsafety.*)
 # pip install flash-attn --no-build-isolation   # optional, Ampere/Hopper only
 
 # Pre-download the model once (put HF_HOME on scratch/project storage, not $HOME, if quota is small)

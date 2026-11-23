@@ -1,9 +1,10 @@
 #!/bin/bash
 # SLURM job: score one configuration on one split (no training).
-# Run from the qwen-vl-finetune folder, for example:
-#   sbatch cluster/eval_slurm.sh                                           # baseline on val
-#   SPLIT=test OUT=runs/baseline_test sbatch cluster/eval_slurm.sh         # baseline on test
-#   SPLIT=test ADAPTER=saves/qwen3vl-8b-pp2-lora OUT=runs/lora_test sbatch cluster/eval_slurm.sh
+# Used by both tracks. Run from the repo root, for example:
+#   sbatch finetune/cluster/eval_slurm.sh                                                  # baseline on val
+#   SPLIT=test OUT=results/baseline/test sbatch finetune/cluster/eval_slurm.sh             # baseline on test
+#   SPLIT=test ADAPTER=saves/final_s1 OUT=results/finetune/ft_s1_test sbatch finetune/cluster/eval_slurm.sh
+#   SPLIT=test PROMPT_FILE=prompts/optimized.txt OUT=results/prompt_opt/opt_test sbatch finetune/cluster/eval_slurm.sh
 #SBATCH --job-name=qwen3vl-pp2-eval
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1
@@ -20,9 +21,9 @@ ENV_DIR=${ENV_DIR:-$HOME/envs/qwenvl}
 DATA=${DATA:-$PWD/data_pp2}
 SPLIT=${SPLIT:-val}
 ADAPTER=${ADAPTER:-}
-OUT=${OUT:-runs/baseline_$SPLIT}
+OUT=${OUT:-results/baseline/$SPLIT}
 export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
 
 source "$ENV_DIR/bin/activate"
 PROMPT_FILE=${PROMPT_FILE:-}
-python evaluate_pairs.py --data "$DATA/$SPLIT.jsonl" --out "$OUT" ${ADAPTER:+--adapter "$ADAPTER"} ${PROMPT_FILE:+--prompt-file "$PROMPT_FILE"}
+python -m ppsafety.scoring --data "$DATA/$SPLIT.jsonl" --out "$OUT" ${ADAPTER:+--adapter "$ADAPTER"} ${PROMPT_FILE:+--prompt-file "$PROMPT_FILE"}
