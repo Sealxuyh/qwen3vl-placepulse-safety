@@ -51,6 +51,7 @@ Human Place Pulse votes are noisy (people disagree, and 12.5% of safety votes ar
 ---
 
 ## Step 0. One-time setup on the cluster
+On PACE ICE, follow [PACE_ICE.md](PACE_ICE.md) step by step (scratch storage, SSH key, data upload, environment, job settings). In short:
 ```bash
 bash finetune/cluster/setup_env.sh # venv, LLaMA-Factory, this repo's ppsafety package, downloads Qwen/Qwen3-VL-8B-Instruct
 source ~/envs/qwenvl/bin/activate

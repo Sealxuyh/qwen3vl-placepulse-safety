@@ -30,7 +30,7 @@ ppsafety/        shared and frozen: votes, prepare (splits), city_stats, prompts
 prompts/         baseline.txt (frozen); optimized.txt is added by the prompt track at the end
 finetune/        fine-tuning track (Yuhan): local smoke test, Colab/Kaggle notebook, cluster/ jobs
 prompt_opt/      prompt optimization track (Hyebin): candidates/, score_prompts.py
-docs/            WORKFLOW.md (step-by-step plan), COLLABORATION.md (rules, ownership, git workflow)
+docs/            WORKFLOW.md (step-by-step plan), COLLABORATION.md (rules, ownership, git workflow), PACE_ICE.md (cluster setup)
 results/         run outputs, gitignored except README.md
 tests/           checks on the frozen pieces
 ```
@@ -72,6 +72,7 @@ python -m prompt_opt.score_prompts --prompts prompt_opt/candidates --data data_p
 python -m finetune.smoke_test_local --data <pp2-safety folder> --max-steps 300 --eval-every 100 --n-eval 0 --lr 5e-5 --out <run folder>
 sbatch finetune/cluster/train_slurm.sh          # real runs on the cluster
 ```
+On PACE ICE, set up with [docs/PACE_ICE.md](docs/PACE_ICE.md) first.
 
 **Final comparison (once per configuration, on test)**
 ```bash
