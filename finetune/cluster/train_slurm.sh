@@ -25,6 +25,9 @@ RUN=${RUN:-$PWD/saves/qwen3vl-8b-pp2-lora}
 LF_ARGS=${LF_ARGS:-}                    # extra overrides, e.g. "learning_rate=5e-5 lora_rank=32 seed=1"
 export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
 # ----------------------------------
+# training runs from finetune/cluster, so make relative paths absolute (relative to the repo root)
+DATA=$(realpath -m "$DATA")
+RUN=$(realpath -m "$RUN")
 
 # module load anaconda3
 source "$ENV_DIR/bin/activate"
