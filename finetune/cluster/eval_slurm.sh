@@ -7,12 +7,14 @@
 #   SPLIT=test PROMPT_FILE=prompts/optimized.txt OUT=results/prompt_opt/opt_test sbatch finetune/cluster/eval_slurm.sh
 #SBATCH --job-name=qwen3vl-pp2-eval
 #SBATCH --nodes=1
-#SBATCH --gres=gpu:1
+# PACE ICE: same GPU type as training, so every configuration is scored alike
+#SBATCH --gres=gpu:h100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=03:00:00
 #SBATCH --output=logs/%x-%j.out
-##SBATCH --partition=gpu
+# PACE ICE (max 16 h)
+#SBATCH --partition=ice-gpu
 ##SBATCH --account=YOUR_ACCOUNT
 
 set -euo pipefail

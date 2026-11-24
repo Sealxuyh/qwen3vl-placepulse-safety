@@ -4,12 +4,15 @@
 # Change partition/account/GPU type to what your cluster offers (see `sinfo`).
 #SBATCH --job-name=qwen3vl-pp2-lora
 #SBATCH --nodes=1
-#SBATCH --gres=gpu:1                 # e.g. gpu:A100:1, gpu:H100:2 ; >1 GPU uses DDP + ZeRO-2 automatically
+# PACE ICE: 80 GB H100. Keep the same GPU type for every run (scoring numerics)
+#SBATCH --gres=gpu:h100:1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=96G
-#SBATCH --time=08:00:00
+# ICE allows 16 h; a 2-epoch run should need less (check the first log)
+#SBATCH --time=12:00:00
 #SBATCH --output=logs/%x-%j.out
-##SBATCH --partition=gpu
+# PACE ICE (max 16 h)
+#SBATCH --partition=ice-gpu
 ##SBATCH --account=YOUR_ACCOUNT
 
 set -euo pipefail
