@@ -28,6 +28,7 @@ export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
 
 # module load anaconda3
 source "$ENV_DIR/bin/activate"
+python finetune/cluster/check_env.py --gpu --data "$DATA"   # fail in seconds if the env or data is broken
 nvidia-smi
 cp finetune/cluster/dataset_info.json "$DATA/llamafactory/"
 
