@@ -7,8 +7,17 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)   # this repository
 # module load anaconda3            # e.g. on Georgia Tech PACE/ICE; check `module avail`
 ENV_DIR=${ENV_DIR:-$HOME/envs/qwenvl}
 WORK=${WORK:-$HOME/qwen-vl-finetune}
+# LLaMA-Factory needs Python >= 3.11. If the cluster's python3 is older (PACE ICE anaconda3 is 3.10),
+# make a 3.11 interpreter once and pass it in:
+#   conda create -y -p ~/scratch/envs/py311 python=3.11
+#   PYTHON=~/scratch/envs/py311/bin/python3 bash finetune/cluster/setup_env.sh
+PYTHON=${PYTHON:-python3}
+if ! "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+  echo "ERROR: $PYTHON is $("$PYTHON" -V 2>&1); LLaMA-Factory needs Python >= 3.11 (see the comment above)." >&2
+  exit 1
+fi
 
-python3 -m venv "$ENV_DIR"
+"$PYTHON" -m venv "$ENV_DIR"
 source "$ENV_DIR/bin/activate"
 pip install --upgrade pip
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126   # match the cluster's CUDA driver

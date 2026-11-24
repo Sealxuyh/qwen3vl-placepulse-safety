@@ -49,7 +49,8 @@ Put the environment, the Hugging Face cache and the split files on scratch. Add 
 Then, from the repo root:
 
     module load anaconda3            # or the python module ICE provides (check: module avail)
-    WORK=~/scratch bash finetune/cluster/setup_env.sh
+    conda create -y -p ~/scratch/envs/py311 python=3.11     # LLaMA-Factory needs Python >= 3.11; ICE's anaconda3 is 3.10
+    PYTHON=~/scratch/envs/py311/bin/python3 WORK=~/scratch bash finetune/cluster/setup_env.sh
     source $ENV_DIR/bin/activate
 
 setup_env.sh creates the environment in ENV_DIR, clones LLaMA-Factory into WORK, installs PyTorch (CUDA 12.6), LLaMA-Factory, DeepSpeed and this repo's `ppsafety` package (`pip install -e`), and downloads Qwen/Qwen3-VL-8B-Instruct into HF_HOME. If the login node is slow or kills the install, run it inside an interactive job instead (step 6 shows how to ask for one).
