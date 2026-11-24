@@ -32,5 +32,5 @@ pip install -e "$REPO"               # the shared ppsafety package (python -m pp
 # pip install flash-attn --no-build-isolation   # optional, Ampere/Hopper only
 
 # Pre-download the model once (put HF_HOME on scratch/project storage, not $HOME, if quota is small)
-huggingface-cli download Qwen/Qwen3-VL-8B-Instruct
+if command -v hf >/dev/null; then hf download Qwen/Qwen3-VL-8B-Instruct; else huggingface-cli download Qwen/Qwen3-VL-8B-Instruct; fi   # newer huggingface_hub: hf
 echo "done: activate with  source $ENV_DIR/bin/activate"
