@@ -48,7 +48,9 @@ lr_scheduler_type: cosine
 warmup_ratio: 0.05
 weight_decay: 0.01
 bf16: true                        # needs Ampere or newer (A100/H100/L40S/RTX 30xx+); use fp16 on V100
-gradient_checkpointing: true
+# Gradient checkpointing: LLaMA-Factory turns it on itself (disable_gradient_checkpointing defaults to false).
+# Do not also set the Trainer flag gradient_checkpointing: true; with transformers 5.x the Trainer then
+# calls LLaMA-Factory's patched enable function with a new argument (every_n_layers) and crashes.
 ddp_timeout: 180000000
 seed: 42
 
