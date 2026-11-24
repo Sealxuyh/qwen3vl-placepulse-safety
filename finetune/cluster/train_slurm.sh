@@ -37,9 +37,11 @@ cp finetune/cluster/dataset_info.json "$DATA/llamafactory/"
 
 # 1) train (torchrun over all GPUs SLURM gave this job)
 NGPU=$(nvidia-smi -L | wc -l)
+DS_ARG=""
+if [ "$NGPU" -gt 1 ]; then DS_ARG="deepspeed=ds_z2.json"; fi   # ZeRO-2 only helps with several GPUs
 cd finetune/cluster
 FORCE_TORCHRUN=1 NPROC_PER_NODE=$NGPU llamafactory-cli train qwen3vl_8b_lora_sft.yaml \
-  dataset_dir="$DATA/llamafactory" output_dir="$RUN" $LF_ARGS
+  dataset_dir="$DATA/llamafactory" output_dir="$RUN" $DS_ARG $LF_ARGS
 cd ../..
 
 # 2) score on validation only; the test split is scored once at the end (workflow step 7)

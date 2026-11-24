@@ -53,7 +53,7 @@ def main():
         bad(f"torch stack import failed: {e!r}")
 
     print("libraries")
-    for mod in ("transformers", "peft", "bitsandbytes", "accelerate", "llamafactory", "ppsafety.scoring"):
+    for mod in ("transformers", "peft", "bitsandbytes", "accelerate", "llamafactory", "matplotlib", "ppsafety.scoring"):
         try:
             m = importlib.import_module(mod)
             ok(f"{mod} {getattr(m, '__version__', '')}")

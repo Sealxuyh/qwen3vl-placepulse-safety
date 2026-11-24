@@ -17,7 +17,7 @@ lora_dropout: 0.05
 lora_target: all                  # all linear layers of the language model
 freeze_vision_tower: true         # set false to also adapt the vision encoder (ablation)
 # quantization_bit: 4             # QLoRA: uncomment on 16-24 GB GPUs
-deepspeed: ds_z2.json             # ZeRO-2; harmless on 1 GPU, shards optimizer state on several
+# deepspeed: ds_z2.json           # ZeRO-2 only helps with several GPUs; train_slurm.sh adds it automatically when NGPU > 1
 
 ### dataset
 dataset_dir: data                 # folder holding dataset_info.json and the pp2_safety_*.json files
