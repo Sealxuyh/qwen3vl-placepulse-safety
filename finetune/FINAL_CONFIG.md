@@ -1,0 +1,1 @@
+Final fine-tuning config (chosen on val, 2026-11-25): YAML defaults + freeze_vision_tower=false (lr 5e-5, LoRA r16/a32, 2 epochs). Val: acc 0.683, swap 0.944, A-rate 0.548. Seeds 1,2,3 -> saves/final_s1..s3.
