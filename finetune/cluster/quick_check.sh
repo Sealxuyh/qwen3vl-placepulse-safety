@@ -34,7 +34,7 @@ rm -rf "$RUN"
 cd finetune/cluster
 FORCE_TORCHRUN=1 NPROC_PER_NODE=1 llamafactory-cli train qwen3vl_8b_lora_sft.yaml \
   dataset_dir="$DATA/llamafactory" output_dir="$RUN" \
-  max_samples=32 max_steps=2 logging_steps=1 save_steps=2 eval_strategy=no
+  max_samples=32 max_steps=2 logging_steps=1 save_steps=2   # (no eval_strategy=no: the CLI reads "no" as False)
 cd ../..
 test -f "$RUN/adapter_model.safetensors" && echo "adapter saved: $RUN"
 
