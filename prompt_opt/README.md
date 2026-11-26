@@ -1,6 +1,6 @@
 # Prompt optimization track (owner: Hyebin)
 
-Goal: find an instruction prompt that makes the **unchanged** Qwen3-VL-8B-Instruct agree with Place Pulse voters more often than the preregistered baseline prompt (for example with a PromptAgent-style search: generate candidates, score them, reflect on the errors, revise). The optimization method itself is yours; this folder gives you a fast, shared way to score candidates.
+Goal: find an instruction prompt that makes the **unchanged** Qwen3-VL-8B-Instruct agree with Place Pulse voters more often than the preregistered baseline prompt (for example with a PromptAgent-style search: generate candidates, score them, reflect on the errors, revise). The optimization method itself is yours; this folder gives you a fast, shared way to score candidates. **Step-by-step on PACE ICE: [WORKFLOW.md](WORKFLOW.md).**
 
 ## The contract (what keeps the comparison with fine-tuning fair)
 
