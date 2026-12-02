@@ -29,4 +29,6 @@ export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}
 source "$ENV_DIR/bin/activate"
 python finetune/cluster/check_env.py --gpu --data "$DATA"   # fail in seconds if the env or data is broken
 PROMPT_FILE=${PROMPT_FILE:-}
-python -m ppsafety.scoring --data "$DATA/$SPLIT.jsonl" --out "$OUT" ${ADAPTER:+--adapter "$ADAPTER"} ${PROMPT_FILE:+--prompt-file "$PROMPT_FILE"}
+MODEL=${MODEL:-}                        # e.g. Qwen/Qwen3-VL-32B-Instruct for the larger zero-shot reference
+BATCH=${BATCH:-8}
+python -m ppsafety.scoring --data "$DATA/$SPLIT.jsonl" --out "$OUT" --batch-size "$BATCH" ${MODEL:+--model "$MODEL"} ${ADAPTER:+--adapter "$ADAPTER"} ${PROMPT_FILE:+--prompt-file "$PROMPT_FILE"}
