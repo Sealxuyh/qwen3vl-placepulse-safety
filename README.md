@@ -46,7 +46,7 @@ Versions used for the reported results: torch 2.11.0+cu126, transformers 5.17.0,
 
 ## 2. Data
 
-Place Pulse 2.0 is not redistributed here. Download the raw MIT Place Pulse 2.0 export `place-pulse-2.0.zip` (2.6 GB) from DATA_SOURCE_LINK and unzip it so that `DATA/` contains `images/` (110,988 files named `<lat>_<lon>_<id>_<City>.JPG`), `votes.tsv`, `studies.tsv`, `qscores.tsv`, `locations.tsv`, `places.tsv`.
+Place Pulse 2.0 is not redistributed here. Download the raw MIT Place Pulse 2.0 export `place-pulse-2.0.zip` (2.6 GB) from https://www.dropbox.com/scl/fi/j19aw939mvgz2prdfo722/place-pulse-2.0.zip?e=1 and unzip it so that `DATA/` contains `images/` (110,988 files named `<lat>_<lon>_<id>_<City>.JPG`), `votes.tsv`, `studies.tsv`, `qscores.tsv`, `locations.tsv`, `places.tsv`.
 
 Build the splits (seed 42; ~1 minute):
 ```bash
