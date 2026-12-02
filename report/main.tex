@@ -1,0 +1,207 @@
+\documentclass{article}
+% Use the official NeurIPS 2026 style file (same as the milestone). [final] shows author names.
+\usepackage[final]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\Sepackage{url}
+Sepackage{xurl}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{enumitem}
+
+% Placeholders that must be filled before submission (prompt optimization, 32B reference).
+\newcommand{\TODO}[1]{\textcolor{red}{[#1]}}
+
+\title{Adapting Open-Weight Vision Language Models for Streetscape Safety Assessment through Prompt Optimization and Parameter-efficient Fine-Tuning}
+
+\author{%
+  Hyebin Kim \qquad Yuhan Xu \\
+  Georgia Institute of Technology, Atlanta, GA, USA \\
+  \texttt{hkim3362@gatech.edu} \qquad \texttt{yxu899@gatech.edu} \\
+  Code: \url{https://github.com/Sealxuyh/qwen3vl-placepulse-safety}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open-weight vision language models (VLMs) are an attractive, reproducible alternative to commercial models for assessing how safe a street looks, but it is unclear how well a lightweight model agrees with human perceptions and how it should be adapted. We study Qwen3-VL-8B on pairwise safety judgments from Place Pulse 2.0 under a preregistered protocol: a fixed prompt baseline, automated prompt optimization by error reflection and tree search, and LoRA fine-tuning, all scored identically from the next-token probabilities of ``A'' and ``B'' on 5,603 comparisons from four held-out North American cities. Fine-tuning with the vision encoder unfrozen raises agreement from 63.0\% to 65.6\% ($+2.7 \pm 0.4$ points over three seeds; every seed $p<10^{-3}$) and order-reversal consistency from 82.4\% to 94.3\%, removing the base model's bias toward the first image. \TODO{Prompt optimization: one sentence with its test gain and p-value.} A logistic regression on frozen CLIP embeddings trained on the same pairs matches the fine-tuned VLM (65.7\%), so the gain reflects the supervision signal more than the VLM itself. Error analysis shows that fine-tuning mainly fixes confident position-biased errors and that the remaining errors concentrate on contested votes and degraded images.
+\end{abstract}
+
+\section{Introduction}
+Perceived safety shapes how people use streets, and it is a standing target in urban analytics. Place Pulse 2.0~\citep{dubey2016deep} collected 1.2 million crowdsourced pairwise judgments of street-view images across 56 cities and showed that convolutional networks can learn them. Multimodal large language models (MLLMs) promise a more accessible route: a planner can describe the task in plain language instead of training a network, and recent studies find that MLLMs capture meaningful perception signals~\citep{malekzadeh2025urban,beneduce2026mllm,kim2026geographic}. Commercial models, however, bring API costs, silent version changes and limited control, all of which undermine reproducible planning research. Lightweight open-weight VLMs avoid these problems but are typically weaker, and their output depends strongly on how they are adapted to a task.
+
+We ask whether a lightweight open-weight VLM, Qwen3-VL-8B-Instruct~\citep{bai2025qwen3vl}, can be systematically improved to reproduce human judgments of streetscape safety, and which of two adaptation strategies works better: changing only the instruction (automated prompt optimization) or changing the weights (parameter-efficient fine-tuning). Both strategies use the same labeled training pairs, the same scoring rule and the same held-out test cities, so their effects can be compared pair by pair.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item A preregistered, leakage-controlled benchmark for pairwise streetscape safety on Place Pulse 2.0 with whole-city held-out splits, deterministic logit-based scoring of both image orders, and paired significance tests.
+  \item A controlled comparison of PromptAgent-style prompt optimization and LoRA fine-tuning of Qwen3-VL-8B under identical inputs and scoring, with three seeds per method. Fine-tuning meets the preregistered criterion ($\geq$2 points, $p<0.05$) for every seed. \TODO{Prompt optimization outcome.}
+  \item An analysis of \emph{how} adaptation helps: most of the gain comes from removing a strong first-position bias of the base model, and a supervised linear probe on frozen CLIP features reaches the same accuracy as the fine-tuned VLM, which bounds what the labels alone provide. Remaining errors concentrate on contested votes and degraded images.
+\end{itemize}
+
+\section{Related Work}
+\paragraph{Urban perception from street-view imagery.} Street-view imagery supports pedestrian-scale measurement of greenery, enclosure and other micro-scale features~\citep{hou2022svi}. Place Pulse 2.0~\citep{dubey2016deep} established pairwise perception learning at global scale with task-specific networks. MLLMs have since been applied to attractiveness~\citep{malekzadeh2025urban}, walkability~\citep{ki2025walkability}, parks~\citep{kim2026parks} and safety~\citep{beneduce2026mllm,kim2026geographic}. These studies evaluate models zero-shot and report sensitivity to prompts and parameters and geographic or demographic biases~\citep{kim2026geographic,beneduce2026mllm}; none adapts a lightweight open model to the Place Pulse labels.
+
+\paragraph{Automatic prompt optimization.} Prompt design can be cast as search over instructions scored on labeled data: APE~\citep{zhou2023ape} and OPRO~\citep{yang2024opro} generate and rank candidates, while feedback-driven methods use model errors to revise them~\citep{pryzant2023protegi,agrawal2026gepa}. PromptAgent~\citep{wang2024promptagent} frames revision as strategic planning with Monte Carlo tree search over error reflections. Extensions to VLMs add visual descriptions or multimodal feedback~\citep{du2024ipo,choi2026mpo}. Their effect on subjective, visually grounded pairwise judgments is largely unknown.
+
+\paragraph{Fine-tuning VLMs.} Supervised instruction tuning~\citep{wei2022flan,liu2023llava} is the standard route to task-specialized VLMs, including urban ones~\citep{feng2025urbanllava}, and instruction-tuned VLMs can lag on narrow label-based visual tasks that targeted supervision repairs~\citep{zhang2024classification}. Parameter-efficient methods train adapters~\citep{houlsby2019adapters} or low-rank updates~\citep{hu2022lora}, optionally on a quantized base~\citep{dettmers2023qlora}; LoRA learns less but forgets less than full fine-tuning~\citep{biderman2024lora}. Comparisons of PEFT with prompting favor PEFT when labels are available~\citep{liu2022fewshot,mosbach2023fewshot}. For pairwise judging, LLMs show position bias~\citep{zheng2023judging}, which motivates our order-swapped training and order-reversal evaluation.
+
+\section{Method}
+\subsection{Task and scoring}
+Each item is a Place Pulse comparison $(x_A, x_B, y)$ with $y \in \{A, B\}$ the image voters judged safer. The model receives a single user turn ``Image A: $\langle x_A\rangle$ Image B: $\langle x_B\rangle$ $\langle$instruction$\rangle$'' and we read the logits $z_A, z_B$ of the first answer token, without generation:
+\begin{equation}
+p_A = \frac{e^{z_A}}{e^{z_A}+e^{z_B}} = \sigma(z_A - z_B), \qquad \hat y = \begin{cases} A & p_A \ge 0.5\\ B & \text{otherwise.}\end{cases}
+\end{equation}
+This is greedy decoding restricted to the two legal answers: every pair gets a valid, deterministic prediction and a confidence. The preregistered metric is accuracy $\frac{1}{N}\sum_i C_i$ with $C_i = \mathbf{1}[\hat y_i = y_i]$. Every pair is also scored with the images swapped, giving $\hat y_i^{\text{sw}}$; \emph{swap consistency} is $\frac{1}{N}\sum_i \mathbf{1}[\hat y_i \ne \hat y_i^{\text{sw}}]$ (the answer should flip with the order), and the \emph{A-rate} measures position bias. The framing around the instruction is fixed for all configurations; only the instruction text (prompt optimization) or the weights (fine-tuning) change.
+
+\subsection{Prompt optimization}
+\TODO{Hyebin: describe the PromptAgent-style search as run. Milestone plan: optimizer Qwen3-VL-32B-Instruct run locally; at each step it receives the current prompt and 5 training pairs misclassified by Qwen3-VL-8B (images, label, prediction, $p_A$), writes an error analysis and proposes revised prompts; candidates scored on a fixed subset of 150 training pairs excluded from error sampling; MCTS with 10 iterations, expansion width 3, depth 5, exploration weight 2.5; final prompt chosen on validation; self-optimization control with Qwen3-VL-8B as optimizer. Candidates must keep the single-letter answer format. State budget (optimizer calls, tokens, GPU hours) and seeds.}
+
+\subsection{LoRA fine-tuning}
+Each training example is the conversation above with the baseline instruction and the target letter as the assistant turn. For a frozen weight $W_0 \in \mathbb{R}^{d\times k}$, LoRA~\citep{hu2022lora} learns $W = W_0 + \frac{\alpha}{r} BA$ with $B\in\mathbb{R}^{d\times r}$, $A\in\mathbb{R}^{r\times k}$, $r \ll \min(d,k)$. We minimize the cross-entropy of the answer tokens only (the letter and the end-of-turn token); prompt and image tokens are masked. Every training pair also appears with the images swapped and the label flipped, which balances the two answers exactly and directly targets position bias. The fine-tuned model is evaluated with the unchanged baseline instruction, so its gain is attributable to the weights alone. The combined condition applies the optimized prompt to the fine-tuned model.
+
+\section{Experiments}
+\subsection{Data and splits}
+We use the safety study of the raw MIT Place Pulse 2.0 export (506,165 votes; 12.5\% ties, which we drop). Because comparisons draw images from all 56 cities, few compare two images of one city; we therefore restrict to 15 North American cities (40,376 non-tie pairs with both images in the region) and split \emph{by city}: test = Atlanta, Houston, Montreal, Philadelphia; validation = Denver, Portland; training = the other nine. A pair is kept only if both images fall in the same split, so no image or city crosses splits (23,837 cross-split pairs are discarded). The result is 10,292 training pairs (20,584 with swapped copies), 644 validation pairs and 5,603 test pairs. Image locations come from the file names; the test set was fixed and hashed (pair-id SHA-256 \texttt{ee0651\ldots44a2}) before any model was scored, and it was not used for prompt search, hyperparameter selection or model selection.
+
+\subsection{Baselines and reference points}
+The preregistered baseline is Qwen3-VL-8B-Instruct with the fixed instruction: ``\emph{You are evaluating perceived streetscape safety. You will be shown two street view images, Image A and Image B. Based only on the visible streetscape environment, determine which location appears safer. Return only `A' if Image A appears safer or `B' if Image B appears safer.}'' As reference points that do not enter the decision rule we report chance (50\%), always answering ``A'' (the share of test pairs whose first image won), a logistic regression on differences of frozen CLIP ViT-L/14 image embeddings~\citep{radford2021clip} trained on the same pairs (no intercept, so it is order-consistent by construction; $C$ chosen on validation), and the four-times-larger Qwen3-VL-32B-Instruct zero-shot with the same scoring.
+
+\subsection{Implementation details}
+Fine-tuning used LlamaFactory~\citep{zheng2024llamafactory} with the hyperparameters in Table~\ref{tab:hparams}; the learning rate, LoRA rank and freezing of the vision encoder were selected on validation accuracy (Section~\ref{sec:ablation}). All Qwen runs use bf16 weights on one NVIDIA H100 80GB (PACE ICE cluster), SDPA attention, and the same scoring code; images (about 400$\times$300) are not downscaled (cap 262,144 pixels). The preregistered paired $t$-test and the exact McNemar test~\citep{mcnemar1947note} compare pair-level correctness against the baseline; 95\% confidence intervals come from a paired bootstrap (10,000 resamples). Software, compute and seeds are listed in Appendix~\ref{app:repro}.
+
+\begin{table}[t]
+\centering
+\caption{Fine-tuning hyperparameters (final configuration).}
+\label{tab:hparams}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Base model & Qwen3-VL-8B-Instruct (bf16) & Learning rate & $5\times10^{-5}$, cosine, 5\% warmup \\
+Adapter & LoRA, $r=16$, $\alpha=32$, dropout 0.05 & Epochs / steps & 2 / 2,574 \\
+LoRA targets & all linear layers, LLM + vision encoder & Batch & 8 per device $\times$ 2 accumulation = 16 \\
+Trainable params & 52.2M (0.59\%) & Optimizer & AdamW, weight decay 0.01 \\
+Loss & answer tokens only & Precision & bf16, gradient checkpointing \\
+Augmentation & each pair in both image orders & Template & \texttt{qwen3\_vl\_nothink}, cutoff 1,024 tokens \\
+Projector & frozen & Seeds & 1, 2, 3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Main results}
+\begin{table}[t]
+\centering
+\caption{Test results (5,603 pairs from four held-out cities). Gains are in accuracy points over the fixed-prompt baseline with paired-bootstrap 95\% CI; $p$ from the preregistered paired $t$-test (McNemar gives the same conclusions). Fine-tuned rows are seeds 1--3 and their mean $\pm$ SD. Reference rows are context only.}
+\label{tab:main}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Configuration & Accuracy & Gain [95\% CI] & $p$ & Swap cons. & A-rate \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Reference points}} \\
+Chance / always ``A'' & 0.500 / 0.479 & -- & -- & -- & -- \\
+CLIP ViT-L/14 + logistic regression & 0.657 & $+2.7$ [1.5, 3.9] & $8\times10^{-6}$ & 1.000 & 0.499 \\
+Qwen3-VL-32B, fixed prompt (zero-shot) & \TODO{x} & \TODO{x} & \TODO{x} & \TODO{x} & \TODO{x} \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Qwen3-VL-8B}} \\
+Fixed prompt (baseline) & 0.630 & -- & -- & 0.824 & 0.559 \\
+Optimized prompt & \TODO{x} & \TODO{x} & \TODO{x} & \TODO{x} & \TODO{x} \\
+LoRA fine-tuned, seed 1 & 0.652 & $+2.2$ [1.1, 3.3] & $2\times10^{-4}$ & 0.960 & 0.513 \\
+LoRA fine-tuned, seed 2 & 0.659 & $+2.9$ [1.8, 4.1] & $3\times10^{-7}$ & 0.932 & 0.511 \\
+LoRA fine-tuned, seed 3 & 0.658 & $+2.8$ [1.7, 3.9] & $8\times10^{-7}$ & 0.937 & 0.515 \\
+\textbf{LoRA fine-tuned, mean $\pm$ SD} & \textbf{0.656 $\pm$ 0.004} & $\mathbf{+2.7 \pm 0.4}$ & all $<10^{-3}$ & \textbf{0.943 $\pm$ 0.015} & 0.513 \\
+Fine-tuned + optimized prompt & \TODO{x} & \TODO{x} & \TODO{x} & \TODO{x} & \TODO{x} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/fig1_test_gain.png}\hfill
+\includegraphics[width=0.49\linewidth]{figures/fig2_test_metrics.png}
+\caption{Left: test accuracy gain of fine-tuning per seed with 95\% CI; dashed line = preregistered 2-point threshold. Right: accuracy and swap consistency of the baseline and the fine-tuned model (mean of 3 seeds).}
+\label{fig:main}
+\end{figure}
+
+Table~\ref{tab:main} and Figure~\ref{fig:main} give the test results. The fixed-prompt baseline agrees with voters on 63.0\% of test pairs, well above chance, but it answers ``A'' 55.9\% of the time although only 47.9\% of first images won, and it changes its answer when the images are swapped on 17.6\% of pairs. LoRA fine-tuning raises accuracy to $65.6\% \pm 0.4$ over three seeds ($+2.7 \pm 0.4$ points). Every seed clears the preregistered criterion of $\ge 2$ points with $p<0.05$; the bootstrap intervals all exclude zero. On the pairs where the two models disagree, the fine-tuned model is right in 595--608 cases against 440--472 for the baseline. The largest change is in order stability: swap consistency rises from 0.824 to 0.943 and the A-rate falls to 0.513, close to the 0.479 base rate. The CLIP reference reaches 0.657, the same as the fine-tuned model: paired tests between CLIP and each fine-tuned seed give differences of $-0.5$, $+0.2$ and $+0.1$ points ($p = 0.30$, $0.69$, $0.84$). A linear classifier on frozen image features, trained on the same 10,292 pairs, thus captures as much of the voters' judgments as the adapted 8B VLM. \TODO{Prompt optimization, combined and Qwen3-VL-32B results; which strategy gains more.}
+
+\subsection{Ablations}
+\label{sec:ablation}
+Table~\ref{tab:ablation} varies one component at a time from a default configuration (vision encoder frozen, $r=16$, learning rate $5\times10^{-5}$), on validation only. All variants improve over the baseline; unfreezing the vision encoder gives the largest gain in both accuracy and swap consistency and was selected. Doubling the learning rate or the LoRA rank helps less. Retraining the selected configuration with fresh seeds lowers validation accuracy from 0.683 to $0.666 \pm 0.010$, showing that the selected run was partly favored by chance; with 644 validation pairs (95\% CI about $\pm$3.7 points) the variants are not statistically separable, which is why the test protocol reports all three seeds. In a 4-bit QLoRA pilot on 800 training rows (local RTX 3080), a learning rate of $10^{-4}$ pushed the model toward always answering ``A'' (A-rate 0.70, accuracy $-8$ points on 100 validation pairs), whereas $5\times10^{-5}$ kept the A-rate near 0.5; we therefore lowered the preregistered default from $10^{-4}$ to $5\times10^{-5}$ before any full run. \TODO{Prompt-optimization ablations: 32B vs 8B optimizer; single round of reflection vs full search.}
+
+\begin{table}[t]
+\centering
+\caption{Ablations on the validation set (644 pairs). One change at a time from the default; the last rows retrain the selected configuration with three new seeds.}
+\label{tab:ablation}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Configuration & Trainable params & Accuracy & Swap cons. & A-rate \\
+\midrule
+Baseline (no fine-tuning) & -- & 0.655 & 0.879 & 0.561 \\
+Default: LLM-only LoRA, $r=16$, lr $5\times10^{-5}$ & 43.6M & 0.666 & 0.927 & 0.543 \\
+\quad learning rate $10^{-4}$ & 43.6M & 0.671 & 0.936 & 0.533 \\
+\quad LoRA rank 32 ($\alpha=64$) & 87.3M & 0.677 & 0.922 & 0.536 \\
+\quad vision encoder unfrozen (\emph{selected}) & 52.2M & \textbf{0.683} & \textbf{0.944} & 0.548 \\
+Selected, retrained with seeds 1 / 2 / 3 & 52.2M & 0.677 / 0.658 / 0.663 & 0.964 / 0.916 / 0.939 & 0.530 / 0.526 / 0.534 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Analysis}
+\paragraph{What fine-tuning fixes.} Counting test pairs on which all three seeds agree, fine-tuning fixes 371 baseline errors and introduces 213 new ones (net $+158$ pairs, the observed 2.8-point gain). The baseline is inconsistent under swapping on 986 pairs; on 739 of them (75\%) all three fine-tuned seeds are consistent. The fixed pairs are dominated by confident baseline errors ($p_A \ge 0.98$) in which the first image was a dense rowhouse street, a warehouse frontage or an arterial, and voters preferred the second image (Figure~\ref{fig:examples}a--b): a large part of the gain is the removal of first-position bias rather than new visual knowledge.
+
+\paragraph{Errors.} The confident errors shared by all models are mostly contested votes, where voters preferred an industrial road or a bare lot over a leafy residential street, and degraded inputs such as night-time panoramas that are almost black (Figure~\ref{fig:examples}d). Pairs broken by fine-tuning often involve a busy, well-maintained downtown street, which the fine-tuned model now prefers even when voters chose a quiet residential or suburban street (Figure~\ref{fig:examples}c), suggesting that it learned an ``active urban street'' cue in addition to the greenery cue the base model already used.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_examples.png}
+\caption{Test pairs (left image = A). $P(A)$ is the model's probability that A looks safer; fine-tuned values are the mean of three seeds.}
+\label{fig:examples}
+\end{figure}
+
+\paragraph{By city.} 75\% of test pairs compare images from two different test cities; on these the gain is $+3.4$ points [2.2, 4.5]. Within single cities the samples are small (255--556 pairs) and the changes mixed (Montreal $+4.6$, Philadelphia $+1.5$, Atlanta $-0.2$, Houston $-2.8$; all CIs include zero), while swap consistency improves in every city (0.94--0.96; Figure~\ref{fig:city}). Adaptation therefore helps most for broad contrasts between urban environments and less for fine distinctions within one city.
+
+\paragraph{Image-level rankings.} Fitting a Bradley--Terry model~\citep{bradley1952rank} to each model's predicted winners on the test pairs and comparing with Place Pulse's own TrueSkill safety scores (fit on all votes) for the 1,042 test images that appear in at least three pairs, Spearman correlation rises from 0.472 for the baseline to $0.513 \pm 0.007$ for the fine-tuned seeds (0.369 to $0.417 \pm 0.005$ against a Bradley--Terry fit to the human labels of the same pairs); the CLIP reference reaches 0.520 (0.438). For reference, the human labels of these sparse pairs reach only 0.615 against TrueSkill, an approximate ceiling at this sampling density. \TODO{Add optimized-prompt rows.}
+
+\paragraph{Training dynamics.} Validation loss reaches its minimum within the first 400 steps and stays flat (seed 1) or rises slightly in the second epoch (seeds 2--3, 0.200 to 0.210), while training loss keeps falling slowly (Figure~\ref{fig:city}, right). One epoch would likely suffice; we kept the preregistered two.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.43\linewidth]{figures/fig3_test_by_city.png}\hfill
+\includegraphics[width=0.55\linewidth]{figures/fig4_loss_curves.png}
+\caption{Left: test accuracy by city (pairs within one city) and for cross-city pairs. Right: training and validation loss of the three final seeds.}
+\label{fig:city}
+\end{figure}
+
+\section{Conclusion}
+Under a preregistered, city-held-out protocol, LoRA fine-tuning of Qwen3-VL-8B improves agreement with Place Pulse 2.0 safety judgments by 2.7 points and makes its pairwise answers largely order-independent, with all three seeds meeting the decision rule. \TODO{Prompt optimization finding and the comparison; whether the hypothesis is supported (it requires both methods to pass).} The gain is modest in absolute terms: much of it comes from removing a position bias, a linear probe on frozen CLIP features trained on the same labels reaches the same accuracy, and the remaining errors point to the limits of the labels themselves. For practitioners, this means that when labeled comparisons exist, fine-tuning a VLM mainly buys order-consistent, promptable judgments rather than higher agreement than a simple supervised model.
+
+\paragraph{Limitations.} We study one backbone and one region (North America); gains are concentrated in cross-city pairs and per-city estimates are underpowered. Individual Place Pulse votes are noisy (12.5\% ties, contested pairs, degraded images), which caps achievable agreement. We model perceived visual safety, not crime or injury outcomes, and the labels reflect the demographics of Place Pulse volunteers~\citep{beneduce2026mllm}. Validation is small (644 pairs), so configuration choices are uncertain.
+
+\paragraph{Future work.} Repeating the pipeline with another open backbone, training on more regions, filtering degraded images, and learning from vote aggregates rather than single votes.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Reproducibility}
+\label{app:repro}
+\paragraph{Code and checkpoints.} The submitted zip (and \url{https://github.com/Sealxuyh/qwen3vl-placepulse-safety}) contains all code; its README lists the exact commands that reproduce Table~\ref{tab:main}. LoRA adapters (3 seeds, about 210 MB each): \TODO{Hugging Face link}.
+\paragraph{Data preprocessing.} (1) Download the raw Place Pulse 2.0 export (\texttt{images/}, \texttt{votes.tsv}, \texttt{studies.tsv}, \texttt{qscores.tsv}). (2) Keep the votes of the study whose question is ``safer''; drop ties. (3) Keep pairs whose two images both lie in the 15 North American cities (city parsed from the image file name). (4) Assign whole cities to splits as above and keep a pair only if both images are in the same split. (5) Add the swapped copy of every training pair. (6) Shuffle with seed 42. The command (\texttt{python -m ppsafety.prepare} with \texttt{--split city} and the city lists above; full form in the README) reproduces the test set byte-for-byte (pair-id hash above).
+\paragraph{Software.} Python 3.11.18; PyTorch 2.11.0 + CUDA 12.6 (torchvision 0.26.0, torchaudio 2.11.0); transformers 5.17.0; PEFT 0.18.1; accelerate 1.11.0; bitsandbytes 0.50.2; LlamaFactory 0.9.6.dev0 \TODO{commit hash}. Local pilot: transformers 4.57.6, PEFT 0.22.0, bitsandbytes 0.50.2, PyTorch 2.13.0.
+\paragraph{Compute.} One NVIDIA H100 80GB per job on Georgia Tech PACE ICE. Fine-tuning: 7 runs of 1.0--1.6 h wall time each (about 69 min of training plus data preprocessing for a final run), 9.1 GPU-hours in total; scoring: 6 jobs, 1.0 GPU-hour; failed or debugging jobs about 0.3 GPU-hours (H100/L40S). Local pilots on an RTX 3080 Laptop (16 GB, 4-bit QLoRA): 1.4 hours; CLIP embeddings for the 18,241 images and the logistic regression: under 1 hour on the same laptop. Total for fine-tuning and baseline evaluation: about 10.4 H100 GPU-hours. \TODO{Prompt optimization: optimizer and scoring GPU-hours; Qwen3-VL-32B.}
+\paragraph{Seeds.} Data shuffling seed 42; fine-tuning seeds 1, 2, 3 (ablation runs used seed 42); scoring is deterministic. \TODO{Prompt-search seeds.}
+
+\end{document}
