@@ -1,0 +1,6 @@
+Configuration,Pairs,Accuracy,"Gain, pp [95% CI]",Fixed / broken pairs,McNemar p,Paired t p,Swap consistency,A-rate
+Baseline (fixed prompt),5603,0.630,-,-,-,-,0.824,0.559
+"Fine-tuned, seed 1",5603,0.652,"+2.2 [+1.1, +3.3]",595 / 472,1.8e-04,1.6e-04,0.960,0.513
+"Fine-tuned, seed 2",5603,0.659,"+2.9 [+1.8, +4.1]",608 / 443,4.0e-07,3.4e-07,0.932,0.511
+"Fine-tuned, seed 3",5603,0.658,"+2.8 [+1.7, +3.9]",599 / 440,9.1e-07,7.7e-07,0.937,0.515
+"Fine-tuned, mean ± SD",5603,0.656 ± 0.004,+2.7 ± 0.4,,,,0.943 ± 0.015,0.513

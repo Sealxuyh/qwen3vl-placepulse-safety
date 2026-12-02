@@ -1,0 +1,6 @@
+Test pairs,Pairs,Baseline acc.,Fine-tuned acc. (mean of 3),"Gain, pp [95% CI]",Baseline swap cons.,Fine-tuned swap cons.
+Atlanta,556,0.617,0.615,"-0.2 [-3.4, +3.1]",0.815,0.937
+Houston,310,0.661,0.633,"-2.8 [-6.7, +1.1]",0.881,0.942
+Montreal,255,0.627,0.673,"+4.6 [-0.5, +9.5]",0.812,0.945
+Philadelphia,281,0.676,0.692,"+1.5 [-2.3, +5.3]",0.836,0.962
+Cross-city pairs,4201,0.626,0.660,"+3.4 [+2.2, +4.5]",0.821,0.943

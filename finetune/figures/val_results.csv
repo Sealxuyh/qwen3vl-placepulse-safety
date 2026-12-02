@@ -1,0 +1,9 @@
+"Run (validation, 644 pairs)",Pairs,Accuracy,Swap consistency,A-rate
+Baseline (no fine-tuning),644,0.655,0.879,0.561
+"LoRA, lr 5e-5, vision frozen, r16",644,0.666,0.927,0.543
+lr 1e-4,644,0.671,0.936,0.533
+LoRA rank 32,644,0.677,0.922,0.536
+Vision encoder unfrozen (chosen),644,0.683,0.944,0.548
+"Final, seed 1",644,0.677,0.964,0.530
+"Final, seed 2",644,0.658,0.916,0.526
+"Final, seed 3",644,0.663,0.939,0.534
