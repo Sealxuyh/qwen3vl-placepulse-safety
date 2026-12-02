@@ -13,7 +13,7 @@ We adapt **Qwen3-VL-8B-Instruct** to Place Pulse 2.0 pairwise safety judgments (
 | Optimized prompt | TBD (prompt track) | | | |
 | CLIP ViT-L/14 + logistic regression (reference) | 0.657 | +2.7 [1.5, 3.9] | 8e-6 | 1.000 |
 
-Per-seed numbers, validation ablations and per-city results: `finetune/results_tables.md`; figures: `finetune/figures/`.
+Per-seed numbers, validation ablations and per-city results: `finetune/results_tables.md`; figures: `finetune/figures/`. CLIP baseline and image-ranking results: `analysis/results/`.
 
 ## Repository map
 
@@ -93,7 +93,6 @@ python -m ppsafety.compare results/baseline/test/predictions.csv results/prompt_
 
 ```bash
 python -m baselines.clip_logreg --data data_pp2 --images DATA/images --out results/baseline_clip      # 0.657 (single GPU, < 1 h)
-MODEL=Qwen/Qwen3-VL-32B-Instruct SPLIT=test OUT=results/baseline32b/test BATCH=4 sbatch --mem=128G finetune/cluster/eval_slurm.sh
 python -m analysis.ranking --pp2 DATA --run baseline=results/baseline/test/predictions.csv \
   --run ft_s1=results/finetune/ft_s1_test/predictions.csv --run ft_s2=results/finetune/ft_s2_test/predictions.csv \
   --run ft_s3=results/finetune/ft_s3_test/predictions.csv --out results/ranking

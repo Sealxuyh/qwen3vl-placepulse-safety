@@ -1,0 +1,71 @@
+{
+  "n_pairs": 5603,
+  "acc_baseline": 0.6298411565232911,
+  "acc_treatment": 0.6571479564519007,
+  "diff_pp": 2.7306799928609675,
+  "diff_pp_95ci_bootstrap": [
+    1.5170444404783152,
+    3.944315545243619
+  ],
+  "discordant_treatment_only_right": 663,
+  "discordant_baseline_only_right": 510,
+  "mcnemar_exact_p": 8.829939368523781e-06,
+  "paired_t": 4.47484989670132,
+  "paired_t_p": 7.64650118056542e-06,
+  "meets_preregistered_rule": true
+}
+
+== CLIP (baseline) vs fine-tuned seed 1
+{
+  "n_pairs": 5603,
+  "acc_baseline": 0.6571479564519007,
+  "acc_treatment": 0.651793681956095,
+  "diff_pp": -0.5354274495805819,
+  "diff_pp_95ci_bootstrap": [
+    -1.5348920221310012,
+    0.44618954131715155
+  ],
+  "discordant_treatment_only_right": 396,
+  "discordant_baseline_only_right": 426,
+  "mcnemar_exact_p": 0.3117803558099537,
+  "paired_t": -1.0463790218023798,
+  "paired_t_p": 0.2953860743575932,
+  "meets_preregistered_rule": false
+}
+
+== CLIP (baseline) vs fine-tuned seed 2
+{
+  "n_pairs": 5603,
+  "acc_baseline": 0.6571479564519007,
+  "acc_treatment": 0.6592896662502231,
+  "diff_pp": 0.21417097983223274,
+  "diff_pp_95ci_bootstrap": [
+    -0.8209887560235588,
+    1.2493307156880245
+  ],
+  "discordant_treatment_only_right": 450,
+  "discordant_baseline_only_right": 438,
+  "mcnemar_exact_p": 0.7120488264992249,
+  "paired_t": 0.402663522978249,
+  "paired_t_p": 0.687195771819858,
+  "meets_preregistered_rule": false
+}
+
+== CLIP (baseline) vs fine-tuned seed 3
+{
+  "n_pairs": 5603,
+  "acc_baseline": 0.6571479564519007,
+  "acc_treatment": 0.658218811351062,
+  "diff_pp": 0.10708548991611637,
+  "diff_pp_95ci_bootstrap": [
+    -0.9102266642869891,
+    1.1422452257719078
+  ],
+  "discordant_treatment_only_right": 446,
+  "discordant_baseline_only_right": 440,
+  "mcnemar_exact_p": 0.8666124610433109,
+  "paired_t": 0.20155668419501035,
+  "paired_t_p": 0.8402633111512137,
+  "meets_preregistered_rule": false
+}
+
