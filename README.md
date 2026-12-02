@@ -1,83 +1,105 @@
-# Fine-tuning vs prompt optimization for perceived street safety (Qwen3-VL, Place Pulse 2.0)
+# Adapting Qwen3-VL-8B to perceived street safety: fine-tuning vs prompt optimization
 
-CSE 8803 project (Yuhan and Hyebin).
+CSE 8803 (Fall 2026), Team 16: Hyebin Kim, Yuhan Xu. Report: `report/main.tex` (NeurIPS format).
 
-## The study
+We adapt **Qwen3-VL-8B-Instruct** to Place Pulse 2.0 pairwise safety judgments ("which of two street-view images looks safer?") with (1) automated prompt optimization and (2) LoRA fine-tuning, and compare both with a preregistered fixed-prompt baseline on 5,603 test pairs from four held-out cities. Every configuration is scored the same way: next-token probability of `A` vs `B`, each pair in both image orders.
 
-**Question.** A multimodal LLM can judge which of two street-view images looks safer, but how well does it agree with people? We compare two ways of adapting **Qwen3-VL-8B-Instruct** to human safety perceptions: changing the model's weights (LoRA fine-tuning) and changing only the instruction (prompt optimization).
+## Headline results (test, 5,603 pairs)
 
-**Task.** Each item is one Place Pulse 2.0 vote: two street-view images from North American cities and the answer a person gave to "which place looks safer?". The model answers `A` or `B`. Ties are dropped.
+| Configuration | Accuracy | Gain vs baseline [95% CI] | Paired t p | Swap consistency |
+|---|---|---|---|---|
+| Fixed prompt (baseline) | 0.630 | – | – | 0.824 |
+| **LoRA fine-tuned, mean ± SD of seeds 1, 2, 3** | **0.656 ± 0.004** | **+2.7 ± 0.4** (each seed CI > 0) | each < 1e-3 | **0.943 ± 0.015** |
+| Optimized prompt | TBD (prompt track) | | | |
+| CLIP ViT-L/14 + logistic regression (reference) | 0.657 | +2.7 [1.5, 3.9] | 8e-6 | 1.000 |
 
-**Four configurations**, all scored on the same frozen test set with the same scoring method:
-
-| Configuration | Prompt | Weights |
-|---|---|---|
-| Baseline | preregistered fixed prompt (`prompts/baseline.txt`) | original |
-| Prompt optimization | optimized prompt (`prompts/optimized.txt`) | original |
-| Fine-tuning | preregistered fixed prompt | + LoRA adapter |
-| Combined (optional) | optimized prompt | + LoRA adapter |
-
-**Primary metric.** Pairwise accuracy: the share of test pairs where the model picks the same image as the voter. The model's answer is read from its next-token probability of `A` vs `B`, so every pair gets a valid answer. Each pair is also scored with the images swapped, which gives the secondary metric *swap consistency* (order stability) and the *A-rate* (position bias).
-
-**Decision rule (preregistered).** A configuration counts as an improvement over the baseline if its test accuracy is at least 2 percentage points higher and the paired test gives p < 0.05. `python -m ppsafety.compare` reports the difference with a 95% CI, McNemar's exact test and the preregistered paired t-test.
-
-**Data.** North America, 15 cities, whole cities held out: train 10,292 pairs (20,584 with A/B-swapped copies), validation 644 pairs (Denver, Portland), test 5,603 pairs (Atlanta, Houston, Montreal, Philadelphia).
+Per-seed numbers, validation ablations and per-city results: `finetune/results_tables.md`; figures: `finetune/figures/`.
 
 ## Repository map
 
 ```
-ppsafety/        shared and frozen: votes, prepare (splits), city_stats, prompts, scoring, compare
-prompts/         baseline.txt (frozen); optimized.txt is added by the prompt track at the end
-finetune/        fine-tuning track (Yuhan): local smoke test, Colab/Kaggle notebook, cluster/ jobs
-prompt_opt/      prompt optimization track (Hyebin): candidates/, score_prompts.py
-docs/            WORKFLOW.md (step-by-step plan), COLLABORATION.md (rules, ownership, git workflow), PACE_ICE.md (cluster setup)
-results/         run outputs, gitignored except README.md
-tests/           checks on the frozen pieces
+ppsafety/        shared code: votes (reader), prepare (splits), city_stats, prompts, scoring, compare
+prompts/         baseline.txt (preregistered prompt); optimized.txt (final optimized prompt)
+finetune/        LoRA fine-tuning: cluster/ (LLaMA-Factory config + SLURM jobs), local smoke test, notebook,
+                 make_report.py (tables/figures), FINAL_CONFIG.md, results_tables.md, figures/
+prompt_opt/      prompt optimization: score_prompts.py, candidates/, WORKFLOW.md
+baselines/       clip_logreg.py (CLIP + logistic-regression reference baseline)
+analysis/        ranking.py (Bradley-Terry image scores vs Place Pulse TrueSkill, Spearman)
+report/          main.tex, refs.bib, figures/
+docs/            WORKFLOW.md, PACE_ICE.md (cluster setup), COLLABORATION.md
+tests/           test_prompts.py (baseline prompt is identical everywhere)
 ```
 
-Start with [docs/COLLABORATION.md](docs/COLLABORATION.md) for the rules both tracks follow, then [docs/WORKFLOW.md](docs/WORKFLOW.md) for the full plan.
+## 1. Setup
 
-## Setup
+Linux + one NVIDIA GPU with at least 40 GB for bf16 (we used an H100 80GB; scoring alone also fits a 24 GB card). Python 3.11.
 
 ```bash
-conda create -n cse8803 python=3.11 && conda activate cse8803     # or use an existing env
-pip install torch --index-url https://download.pytorch.org/whl/cu126   # match your CUDA driver
-pip install -e ".[model]"            # the ppsafety package + transformers, peft, bitsandbytes, accelerate
-python tests/test_prompts.py         # sanity check
+git clone https://github.com/Sealxuyh/qwen3vl-placepulse-safety.git && cd qwen3vl-placepulse-safety
+# full training environment (LLaMA-Factory, pinned torch 2.11.0+cu126, model download):
+PYTHON=python3.11 WORK=$HOME/work ENV_DIR=$HOME/envs/qwenvl bash finetune/cluster/setup_env.sh
+source $HOME/envs/qwenvl/bin/activate
+python finetune/cluster/check_env.py --data data_pp2      # after step 2; must end with "environment OK"
 ```
-Data prep, `city_stats` and `compare` need only the standard library (`pip install -e .`). Data never goes in the repo; keep the images outside synced folders (for example `C:\Users\<you>\data\place-pulse-2.0`).
+Scoring/evaluation only (no training): `pip install torch==2.11.0 torchvision torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu126 && pip install -e ".[model]"`.
+Versions used for the reported results: torch 2.11.0+cu126, transformers 5.17.0, peft 0.18.1, accelerate 1.11.0, LlamaFactory 0.9.6.dev0.
 
-Build the splits (same arguments for everyone):
+## 2. Data
+
+Place Pulse 2.0 is not redistributed here. Download the raw MIT Place Pulse 2.0 export `place-pulse-2.0.zip` (2.6 GB) from DATA_SOURCE_LINK and unzip it so that `DATA/` contains `images/` (110,988 files named `<lat>_<lon>_<id>_<City>.JPG`), `votes.tsv`, `studies.tsv`, `qscores.tsv`, `locations.tsv`, `places.tsv`.
+
+Build the splits (seed 42; ~1 minute):
 ```bash
 python -m ppsafety.prepare --votes DATA/votes.tsv --images DATA/images --out data_pp2 \
   --cities "atlanta,boston,chicago,denver,houston,losangeles,minneapolis,montreal,newyork,philadelphia,portland,sanfrancisco,toronto,washingtondc,seattle" \
   --split city --test-cities "atlanta,houston,montreal,philadelphia" --val-cities "denver,portland"
+cat data_pp2/split_summary.json        # train 20584 (incl. swaps) / val 644 / test 5603
+python -c "import json;print('\n'.join(json.loads(l)['pair_id'] for l in open('data_pp2/test.jsonl')))" | sha256sum
+# must print ee065125f5b476f431347e7e24a8b12e86342cdd7e15829a971fbfd18c8144a2
 ```
 
-## Quickstart by track
+## 3. Reproduce the headline numbers from the released adapters (≈15 min per run on an H100)
 
-**Baseline (either of us)**
+Trained LoRA adapters (seeds 1, 2, 3; ~210 MB each): HF_ADAPTER_LINK. Download them to `saves/final_s1`, `saves/final_s2`, `saves/final_s3`, then:
 ```bash
-python -m ppsafety.scoring --data data_pp2/val.jsonl --images DATA/images --out results/baseline/val
+python -m ppsafety.scoring --data data_pp2/test.jsonl --out results/baseline/test                 # 0.630
+for s in 1 2 3; do
+  python -m ppsafety.scoring --data data_pp2/test.jsonl --adapter saves/final_s$s --out results/finetune/ft_s${s}_test
+  python -m ppsafety.compare results/baseline/test/predictions.csv results/finetune/ft_s${s}_test/predictions.csv
+done                                                                                               # 0.652 / 0.659 / 0.658
 ```
+On SLURM: `SPLIT=test OUT=results/baseline/test sbatch finetune/cluster/eval_slurm.sh` and `SPLIT=test ADAPTER=saves/final_s1 OUT=results/finetune/ft_s1_test sbatch finetune/cluster/eval_slurm.sh` (edit the `#SBATCH` partition/GPU lines for your cluster). Scoring is deterministic; on a different GPU type a few pairs near p=0.5 can flip.
 
-**Prompt optimization** ([prompt_opt/README.md](prompt_opt/README.md))
+## 4. Retrain the adapters (≈70 min each on one H100)
+
+Final configuration (`finetune/FINAL_CONFIG.md`): `finetune/cluster/qwen3vl_8b_lora_sft.yaml` (LoRA r=16, α=32, dropout 0.05, lr 5e-5 cosine with 5% warmup, 2 epochs, batch 8 × 2 accumulation, bf16, answer-token loss) plus the vision encoder unfrozen:
 ```bash
-python -m prompt_opt.score_prompts --prompts prompt_opt/candidates --data data_pp2/val.jsonl \
-    --images DATA/images --out results/prompt_opt/round1_val
+mkdir -p logs
+for s in 1 2 3; do
+  RUN=saves/final_s$s LF_ARGS="freeze_vision_tower=false seed=$s" DATA=$PWD/data_pp2 sbatch finetune/cluster/train_slurm.sh
+done
 ```
+Each job trains with LLaMA-Factory, saves the adapter in `saves/final_s$s` and scores validation into `results/finetune/final_s${s}_val/`. Without SLURM, run the same lines of `train_slurm.sh` directly (`bash finetune/cluster/train_slurm.sh` works on a GPU machine). Validation ablations (Table 3 of the report): `RUN=saves/default`, `RUN=saves/lr1e-4 LF_ARGS="learning_rate=1e-4"`, `RUN=saves/r32 LF_ARGS="lora_rank=32 lora_alpha=64"`, `RUN=saves/vision LF_ARGS="freeze_vision_tower=false"` (seed 42).
 
-**Fine-tuning** ([finetune/README.md](finetune/README.md))
-```bash
-python -m finetune.smoke_test_local --data <pp2-safety folder> --max-steps 300 --eval-every 100 --n-eval 0 --lr 5e-5 --out <run folder>
-sbatch finetune/cluster/train_slurm.sh          # real runs on the cluster
-```
-On PACE ICE, set up with [docs/PACE_ICE.md](docs/PACE_ICE.md) first.
+## 5. Prompt optimization
 
-**Final comparison (once per configuration, on test)**
+TBD (prompt track): command that reproduces `prompts/optimized.txt`, then
 ```bash
-python -m ppsafety.scoring --data data_pp2/test.jsonl --out results/baseline/test
 python -m ppsafety.scoring --data data_pp2/test.jsonl --prompt-file prompts/optimized.txt --out results/prompt_opt/optimized_test
-python -m ppsafety.scoring --data data_pp2/test.jsonl --adapter saves/final_s1 --out results/finetune/ft_s1_test
-python -m ppsafety.compare results/baseline/test/predictions.csv results/finetune/ft_s1_test/predictions.csv
+python -m ppsafety.compare results/baseline/test/predictions.csv results/prompt_opt/optimized_test/predictions.csv
 ```
+
+## 6. Reference baselines and analyses
+
+```bash
+python -m baselines.clip_logreg --data data_pp2 --images DATA/images --out results/baseline_clip      # 0.657 (single GPU, < 1 h)
+MODEL=Qwen/Qwen3-VL-32B-Instruct SPLIT=test OUT=results/baseline32b/test BATCH=4 sbatch --mem=128G finetune/cluster/eval_slurm.sh
+python -m analysis.ranking --pp2 DATA --run baseline=results/baseline/test/predictions.csv \
+  --run ft_s1=results/finetune/ft_s1_test/predictions.csv --run ft_s2=results/finetune/ft_s2_test/predictions.csv \
+  --run ft_s3=results/finetune/ft_s3_test/predictions.csv --out results/ranking
+python -m finetune.make_report --root . --out report_out          # tables + figures from results/ and saves/
+```
+
+## Compute
+
+One NVIDIA H100 80GB per job (Georgia Tech PACE ICE). Fine-tuning: 7 runs, 9.1 GPU-hours; scoring: 1.0 GPU-hour; CLIP baseline and local QLoRA pilots: RTX 3080 Laptop, ~2.5 hours. Details in the report appendix.
