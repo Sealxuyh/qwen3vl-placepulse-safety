@@ -11,5 +11,3 @@ CPU tests:
 ```bash
 python -m unittest discover -s prompt_opt/promptagent_safety -p 'test_*.py' -v
 ```
-
-The original detailed README is retained as `docs/archive/PromptAgent_README_original.md`; its initial four-GPU example and no-repair description are historical, not the recommended final workflow.
