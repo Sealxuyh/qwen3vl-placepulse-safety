@@ -1,0 +1,20 @@
+{
+  "target": {
+    "reward": {
+      "seconds": 0.0,
+      "pairs": 0,
+      "active_gpu_hours": 0.0
+    },
+    "errors": {
+      "seconds": 0.0,
+      "pairs": 0,
+      "active_gpu_hours": 0.0
+    },
+    "validation": {
+      "seconds": 13066.314110781997,
+      "pairs": 63112,
+      "active_gpu_hours": 3.6295316974394436
+    }
+  },
+  "target_load_seconds": 192.25262152776122
+}

@@ -1,0 +1,89 @@
+\section{Prompt Optimization: Reproducibility and Supplementary Results}
+\label{app:po_reproducibility}
+
+\subsection{Implementation}
+All reported prompt-optimization runs used PyTorch 2.6.0 (CUDA 12.4) and Transformers 4.57.1. The scoring implementation was identical across runs; each search manifest records its SHA-256 digest together with model-configuration hashes, data hashes, seeds, and the identifiers of the reward set and the error pool. The target received no demonstrations, parameter updates, or LoRA adapter. All selected instructions and their hashes were stored before test evaluation.
+
+\paragraph{Handling of invalid candidates.} A candidate instruction is invalid if it exceeds 250 words or does not end with the required answer sentence; the final-sentence check is case-insensitive. An invalid candidate is returned to the optimizer for repair up to three additional times and is rejected if it remains invalid, after which the search continues. This handling was introduced in response to output-format failures and before any test evaluation; searches completed earlier were not regenerated. As a result, the realized number of optimizer calls and tree nodes differs slightly across runs: the 8B seed-2 search required four repair calls, and the 8B seed-3 search rejected one candidate and contained 96 rather than 100 nodes. We therefore report the configured search settings in Section~\ref{sec:po_method} and the observed budgets in Table~\ref{tab:po_cost}. Failed attempts and test runs of the pipeline are excluded from all cost figures.
+
+\subsection{Search budgets}
+\begin{table}[ht]
+\centering
+\small
+\caption{Search budgets of the completed runs. Nodes include the baseline; unique counts are the distinct instructions evaluated on validation. Calls include error analyses, rewrites, and repairs. Search GPU-hours equal search wall time multiplied by the number of allocated GPUs (three for the 32B condition and one for self-optimization), including idle time but excluding model loading. Validation GPU-hours are scoring time on one GPU.}
+\label{tab:po_cost}
+\begin{tabular}{lrrrrrr}
+\toprule
+Optimizer / seed & Nodes & Unique & Calls & Wall h & Search GPU-h & Val. GPU-h \\
+\midrule
+32B / 1 & 100 & 98 & 198 & 3.77 & 11.32 & 3.62 \\
+32B / 2 & 100 & 93 & 198 & 3.81 & 11.42 & 3.46 \\
+32B / 3 & 100 & 95 & 198 & 3.82 & 11.46 & 3.51 \\
+8B / 1 & 100 & 99 & 198 & 1.62 & 1.62 & 3.60 \\
+8B / 2 & 100 & 98 & 202 & 1.87 & 1.87 & 3.63 \\
+8B / 3 & 96 & 92 & 197 & 1.59 & 1.59 & 3.47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 32B searches made 594 optimizer calls in total, with 941,511 input tokens and 285,529 output tokens; the 8B searches made 597 calls, with 880,607 input and 239,326 output tokens. Input counts are processor sequence lengths and include visual tokens. Optimizer-call time multiplied by the number of optimizer GPUs was 17.32 GPU-hours for the 32B condition and 2.06 GPU-hours for self-optimization, and target reward scoring and error collection took a further 2.74 and 3.00 GPU-hours, respectively. These per-operation times overlap with the search totals in Table~\ref{tab:po_cost} and should not be added to them; they are not measurements of hardware utilization.
+
+\subsection{Paired statistical comparisons}
+For each test comparison, the correctness difference was defined as optimized-prompt correctness minus baseline correctness. Confidence intervals used 10,000 paired bootstrap resamples with seed 0, the paired $t$ statistic was evaluated against Student's $t$ distribution with 5,602 degrees of freedom, and exact two-sided McNemar tests compared the discordant outcomes. All reported $p$-values are unadjusted per-run values.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy differences of the optimized prompts from the fixed baseline (5,603 comparisons). Differences and confidence intervals are in percentage points. No run meets the success criterion of a gain of at least two points with $p<0.05$. The 8B seed-3 run selected the baseline instruction and is therefore not tested.}
+\label{tab:po_stats}
+\begin{tabular}{lrrrr}
+\toprule
+Optimizer / seed & $\Delta$ & Bootstrap 95\% CI & Paired $t$ $p$ & McNemar $p$ \\
+\midrule
+32B / 1 & $-0.250$ & $[-1.499,\phantom{-}0.964]$ & 0.69051 & 0.71157 \\
+32B / 2 & $+1.678$ & $[\phantom{-}0.589,\phantom{-}2.749]$ & 0.00246 & 0.00272 \\
+32B / 3 & $+0.535$ & $[-0.571,\phantom{-}1.642]$ & 0.33844 & 0.35475 \\
+8B / 1 & $+0.232$ & $[-0.696,\phantom{-}1.160]$ & 0.62737 & 0.65408 \\
+8B / 2 & $-0.696$ & $[-1.588,\phantom{-}0.161]$ & 0.11581 & 0.12538 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Selected instructions}
+The instructions below were selected on validation data only and are reproduced verbatim. They are model-generated and are not claims endorsed by this study; in particular, the associations they draw between safety and residential character, exclusivity, or community presence may encode social assumptions. Because the third self-optimization search selected the baseline, the seven configurations correspond to six distinct instructions. All optimized instructions share the opening phrase and the final answer sentence of the baseline; \textbf{bold} text (our highlighting, not part of the instructions) marks the criteria each instruction emphasizes most, and the line before each instruction summarizes how it differs from the others.
+
+\paragraph{Baseline (also selected by 8B seed 3)}
+\begin{quote}
+\small
+You are evaluating perceived streetscape safety. You will be shown two street view images, Image A and Image B. Based only on the visible streetscape environment, determine which location appears safer. Return only `A' if Image A appears safer or `B' if Image B appears safer.
+\end{quote}
+
+\paragraph{32B optimizer, seed 1} \emph{Focus: residential character and ``eyes on the street''; downweights emptiness and low traffic.}
+\begin{quote}
+\small
+When evaluating perceived streetscape safety, focus on holistic environmental design that reflects \textbf{residential character, human presence, and pedestrian-friendly infrastructure}. Prioritize features such as continuous sidewalks, front yards, steps leading to homes, windows facing the street, front porches, mature trees, and greenery integrated into the built environment. These elements indicate \textbf{``eyes on the street''} and community engagement, which are strong predictors of safety. Downweight cues like wide open spaces, empty lots, or low traffic volume if they lack residential context or pedestrian infrastructure, as emptiness alone does not equate to safety. Avoid favoring commercial or isolated areas simply because they appear less active. Instead, assess whether the environment supports \textbf{natural surveillance, walkability, and community interaction}. Recognize that well-maintained greenery within a residential setting is safer than neglected or vacant natural spaces. Consider the presence of buildings with facades facing the street, even in busier areas, as a positive safety indicator. The goal is to align with human perception: quiet, tree-lined residential streets with visible pedestrian pathways and human-scale design are typically perceived as safer than empty, commercial, or isolated thoroughfares. Return only `A' if Image A appears safer or `B' if Image B appears safer.
+\end{quote}
+
+\paragraph{32B optimizer, seed 2} \emph{Focus: maintenance and upkeep; activity counts only with upkeep; order and exclusivity.}
+\begin{quote}
+\small
+When evaluating perceived streetscape safety, prioritize \textbf{environmental maintenance, contextual human activity, and signs of community presence} over structural elements or isolated human presence. Focus on cues such as clean sidewalks, trimmed vegetation, well-kept lawns, absence of litter or overgrowth, and visible residential or commercial density. Treat moderate clutter, parked vehicles, and pedestrians as positive indicators only when accompanied by signs of upkeep and active use. Avoid favoring wide, empty spaces or isolated human presence in degraded or industrial settings, as these may indicate neglect or isolation. Recognize that enclosed, curated environments like private roads with gates or hedges, or tree-lined streets with maintained homes, are often perceived as safer due to \textbf{order and exclusivity}. Do not equate infrastructure like fences or buildings with safety unless they are part of a maintained, active neighborhood. Consider overall context: a street with residential density, visible activity, and environmental care is typically perceived as safer than one that is empty, overgrown, or derelict. Return only `A' if Image A appears safer or `B' if Image B appears safer.
+\end{quote}
+
+\paragraph{32B optimizer, seed 3} \emph{Focus: holistic cue combination; adds structural risks (underpasses, tunnels, poor light); distrusts wide roads.}
+\begin{quote}
+\small
+When evaluating perceived streetscape safety, consider a \textbf{holistic combination of environmental, social, and contextual cues}. Prioritize indicators of community presence and maintenance, such as visible pedestrians, residential features (e.g., front porches, steps, fences, parked cars), active storefronts, and institutional landmarks (e.g., schools, churches). Assess the quality of lighting, cleanliness, and greenery, but do not overemphasize aesthetics alone. Distinguish between quiet, well-maintained areas and vacant, neglected ones---emptiness should not be assumed safe if there are signs of disrepair or isolation. Recognize \textbf{structural risks such as enclosed spaces} (e.g., underpasses, tunnels), lack of natural light, or industrial elements, even if the scene appears orderly. Balance visual appeal with social engagement cues: a tree-lined street with no human activity may be less safe than a modest, active residential area. \textbf{Avoid over-relying on road type or traffic volume}; wide roads or highways may appear orderly but often lack human-scale safety signals. Evaluate the overall scene composition, integrating multiple cues to determine which image conveys a stronger sense of safety. Return only `A' if Image A appears safer or `B' if Image B appears safer.
+\end{quote}
+
+\paragraph{8B optimizer, seed 1} \emph{Focus: hazards and missing safety infrastructure; explicitly rejects ``low traffic = safe''.}
+\begin{quote}
+\small
+When evaluating perceived streetscape safety, prioritize \textbf{the presence of hazards and the absence of safety infrastructure over the absence of traffic}. Consider factors such as: well-maintained sidewalks, clear pedestrian pathways, absence of visible hazards (e.g., debris, broken infrastructure, construction zones, industrial buildings, or unsafe conditions), presence of community safety infrastructure (e.g., lighting, signage, landscaping, pedestrian crossings), and overall visual order. A scene with no traffic but containing hazards or lacking safety infrastructure is less safe than a scene with moderate traffic and clear safety features. Ignore any visual cues that equate low traffic volume with safety. Compare Image A and Image B based solely on these defined safety cues. Return only `A' if Image A appears safer or `B' if Image B appears safer.
+\end{quote}
+
+\paragraph{8B optimizer, seed 2} \emph{Focus: pedestrian activity and order; parked cars and fences are not clutter; asks for uncertainty.}
+\begin{quote}
+\small
+When evaluating perceived streetscape safety, prioritize \textbf{pedestrian activity and environmental order} as primary indicators of safety, alongside visible safety infrastructure such as marked crosswalks, stop signs, traffic lights, sidewalks, and streetlights. Do not assume the absence of such infrastructure implies danger; safety can be inferred from contextual cues like pedestrian flow, road width, and the presence of managed, inhabited spaces---even in open or unstructured environments. Explicitly recognize that parked cars, fences, or buildings are not visual clutter but common features of orderly, inhabited areas and should not be penalized. Avoid overconfidence: if the scene is ambiguous or lacks clear safety cues, \textbf{acknowledge uncertainty} rather than defaulting to a strong prediction. Safety is determined by the combination of active human presence, environmental clarity, and infrastructure visibility---not by the density of visual elements or the setting's commercial/residential nature. Based solely on these criteria, determine which image appears safer. Return only `A' if Image A appears safer or `B' if Image B appears safer.
+\end{quote}

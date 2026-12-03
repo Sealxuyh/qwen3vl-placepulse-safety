@@ -1,0 +1,11 @@
+{
+  "n": 5603,
+  "accuracy": 0.6353739068356238,
+  "swap_consistency": 0.9064786721399251,
+  "pred_A_rate": 0.4606460824558272,
+  "data": "/home/hkim3362/ICE/data_pp2/test.jsonl",
+  "model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+  "adapter": null,
+  "prompt_file": "results/prompt_opt/frozen_test_prompts/pa32_s3.txt",
+  "prompt": "When evaluating perceived streetscape safety, consider a holistic combination of environmental, social, and contextual cues. Prioritize indicators of community presence and maintenance, such as visible pedestrians, residential features (e.g., front porches, steps, fences, parked cars), active storefronts, and institutional landmarks (e.g., schools, churches). Assess the quality of lighting, cleanliness, and greenery, but do not overemphasize aesthetics alone. Distinguish between quiet, well-maintained areas and vacant, neglected ones\u2014emptiness should not be assumed safe if there are signs of disrepair or isolation. Recognize structural risks such as enclosed spaces (e.g., underpasses, tunnels), lack of natural light, or industrial elements, even if the scene appears orderly. Balance visual appeal with social engagement cues: a tree-lined street with no human activity may be less safe than a modest, active residential area. Avoid over-relying on road type or traffic volume; wide roads or highways may appear orderly but often lack human-scale safety signals. Evaluate the overall scene composition, integrating multiple cues to determine which image conveys a stronger sense of safety. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

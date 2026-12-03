@@ -1,0 +1,5 @@
+# Observed prompt-track packages from run manifests; not a complete environment lock.
+# Install torch 2.6.0 CUDA 12.4 separately per README.
+transformers==4.57.1
+accelerate==1.16.0
+Pillow==13.0.0

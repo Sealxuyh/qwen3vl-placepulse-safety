@@ -1,0 +1,99 @@
+{
+  "test_pair_ids_sha256": "ee065125f5b476f431347e7e24a8b12e86342cdd7e15829a971fbfd18c8144a2",
+  "prompts": {
+    "baseline": {
+      "sha256": "559eb1d31dc9361843dce01764c18bb1f12f4db5818ffd5859e1b1f5eca18190",
+      "selection": null
+    },
+    "pa32_s1": {
+      "sha256": "7ef96a6f6274865194ba11b24e7176a637433b7cd832f381f080d62813f5df39",
+      "selection": {
+        "node_id": 6,
+        "n": 644,
+        "accuracy": 0.6661490683229814,
+        "swap_consistency": 0.8509316770186336,
+        "pred_A_rate": 0.5527950310559007,
+        "prompt": "When evaluating perceived streetscape safety, focus on holistic environmental design that reflects residential character, human presence, and pedestrian-friendly infrastructure. Prioritize features such as continuous sidewalks, front yards, steps leading to homes, windows facing the street, front porches, mature trees, and greenery integrated into the built environment. These elements indicate \"eyes on the street\" and community engagement, which are strong predictors of safety. Downweight cues like wide open spaces, empty lots, or low traffic volume if they lack residential context or pedestrian infrastructure, as emptiness alone does not equate to safety. Avoid favoring commercial or isolated areas simply because they appear less active. Instead, assess whether the environment supports natural surveillance, walkability, and community interaction. Recognize that well-maintained greenery within a residential setting is safer than neglected or vacant natural spaces. Consider the presence of buildings with facades facing the street, even in busier areas, as a positive safety indicator. The goal is to align with human perception: quiet, tree-lined residential streets with visible pedestrian pathways and human-scale design are typically perceived as safer than empty, commercial, or isolated thoroughfares. Return only 'A' if Image A appears safer or 'B' if Image B appears safer.",
+        "baseline_accuracy": 0.6583850931677019,
+        "gain_percentage_points": 0.776397515527949,
+        "test_used": false,
+        "note": "Validation-selected; does not establish test improvement. Do not feed val errors to optimizer."
+      }
+    },
+    "pa32_s2": {
+      "sha256": "277ed7556834590d99eb41ccc07768ff6678b9e760551f5b2b285394fa290095",
+      "selection": {
+        "node_id": 63,
+        "n": 644,
+        "accuracy": 0.6630434782608695,
+        "swap_consistency": 0.9161490683229814,
+        "pred_A_rate": 0.5,
+        "prompt": "When evaluating perceived streetscape safety, prioritize environmental maintenance, contextual human activity, and signs of community presence over structural elements or isolated human presence. Focus on cues such as clean sidewalks, trimmed vegetation, well-kept lawns, absence of litter or overgrowth, and visible residential or commercial density. Treat moderate clutter, parked vehicles, and pedestrians as positive indicators only when accompanied by signs of upkeep and active use. Avoid favoring wide, empty spaces or isolated human presence in degraded or industrial settings, as these may indicate neglect or isolation. Recognize that enclosed, curated environments like private roads with gates or hedges, or tree-lined streets with maintained homes, are often perceived as safer due to order and exclusivity. Do not equate infrastructure like fences or buildings with safety unless they are part of a maintained, active neighborhood. Consider overall context: a street with residential density, visible activity, and environmental care is typically perceived as safer than one that is empty, overgrown, or derelict. Return only 'A' if Image A appears safer or 'B' if Image B appears safer.",
+        "baseline_accuracy": 0.6583850931677019,
+        "gain_percentage_points": 0.46583850931676274,
+        "test_used": false,
+        "note": "Validation-selected; does not establish test improvement. Do not feed val errors to optimizer."
+      }
+    },
+    "pa32_s3": {
+      "sha256": "8f5f235aa82e5776bb0ba3e7d426d20a464214e2620b27505267d3d613c705b5",
+      "selection": {
+        "node_id": 4,
+        "n": 644,
+        "accuracy": 0.6599378881987578,
+        "swap_consistency": 0.9301242236024845,
+        "pred_A_rate": 0.484472049689441,
+        "prompt": "When evaluating perceived streetscape safety, consider a holistic combination of environmental, social, and contextual cues. Prioritize indicators of community presence and maintenance, such as visible pedestrians, residential features (e.g., front porches, steps, fences, parked cars), active storefronts, and institutional landmarks (e.g., schools, churches). Assess the quality of lighting, cleanliness, and greenery, but do not overemphasize aesthetics alone. Distinguish between quiet, well-maintained areas and vacant, neglected ones\u2014emptiness should not be assumed safe if there are signs of disrepair or isolation. Recognize structural risks such as enclosed spaces (e.g., underpasses, tunnels), lack of natural light, or industrial elements, even if the scene appears orderly. Balance visual appeal with social engagement cues: a tree-lined street with no human activity may be less safe than a modest, active residential area. Avoid over-relying on road type or traffic volume; wide roads or highways may appear orderly but often lack human-scale safety signals. Evaluate the overall scene composition, integrating multiple cues to determine which image conveys a stronger sense of safety. Return only 'A' if Image A appears safer or 'B' if Image B appears safer.",
+        "baseline_accuracy": 0.6583850931677019,
+        "gain_percentage_points": 0.15527950310558758,
+        "test_used": false,
+        "note": "Validation-selected; does not establish test improvement. Do not feed val errors to optimizer."
+      }
+    },
+    "pa8_s1": {
+      "sha256": "0927723666af0211f62af541368d3906e2f56401078bdba594d8ca2ec2390542",
+      "selection": {
+        "node_id": 7,
+        "n": 644,
+        "accuracy": 0.6599378881987578,
+        "swap_consistency": 0.8835403726708074,
+        "pred_A_rate": 0.4813664596273292,
+        "prompt": "When evaluating perceived streetscape safety, prioritize the presence of hazards and the absence of safety infrastructure over the absence of traffic. Consider factors such as: well-maintained sidewalks, clear pedestrian pathways, absence of visible hazards (e.g., debris, broken infrastructure, construction zones, industrial buildings, or unsafe conditions), presence of community safety infrastructure (e.g., lighting, signage, landscaping, pedestrian crossings), and overall visual order. A scene with no traffic but containing hazards or lacking safety infrastructure is less safe than a scene with moderate traffic and clear safety features. Ignore any visual cues that equate low traffic volume with safety. Compare Image A and Image B based solely on these defined safety cues. Return only 'A' if Image A appears safer or 'B' if Image B appears safer.",
+        "baseline_accuracy": 0.6583850931677019,
+        "gain_percentage_points": 0.15527950310558758,
+        "test_used": false,
+        "note": "Validation-selected; does not establish test improvement. Do not feed val errors to optimizer."
+      }
+    },
+    "pa8_s2": {
+      "sha256": "8011efec80841fdd5772e8fbeb20c27517493ab0dc6f42e3dae544eb0397929f",
+      "selection": {
+        "node_id": 7,
+        "n": 644,
+        "accuracy": 0.6614906832298136,
+        "swap_consistency": 0.8152173913043478,
+        "pred_A_rate": 0.5978260869565217,
+        "prompt": "When evaluating perceived streetscape safety, prioritize pedestrian activity and environmental order as primary indicators of safety, alongside visible safety infrastructure such as marked crosswalks, stop signs, traffic lights, sidewalks, and streetlights. Do not assume the absence of such infrastructure implies danger; safety can be inferred from contextual cues like pedestrian flow, road width, and the presence of managed, inhabited spaces\u2014even in open or unstructured environments. Explicitly recognize that parked cars, fences, or buildings are not visual clutter but common features of orderly, inhabited areas and should not be penalized. Avoid overconfidence: if the scene is ambiguous or lacks clear safety cues, acknowledge uncertainty rather than defaulting to a strong prediction. Safety is determined by the combination of active human presence, environmental clarity, and infrastructure visibility\u2014not by the density of visual elements or the setting\u2019s commercial/residential nature. Based solely on these criteria, determine which image appears safer. Return only 'A' if Image A appears safer or 'B' if Image B appears safer.",
+        "baseline_accuracy": 0.6583850931677019,
+        "gain_percentage_points": 0.31055900621117516,
+        "test_used": false,
+        "note": "Validation-selected; does not establish test improvement. Do not feed val errors to optimizer."
+      }
+    },
+    "pa8_s3": {
+      "sha256": "559eb1d31dc9361843dce01764c18bb1f12f4db5818ffd5859e1b1f5eca18190",
+      "selection": {
+        "node_id": 0,
+        "n": 644,
+        "accuracy": 0.6583850931677019,
+        "swap_consistency": 0.8726708074534162,
+        "pred_A_rate": 0.5636645962732919,
+        "prompt": "You are evaluating perceived streetscape safety. You will be shown two street view images, Image A and Image B. Based only on the visible streetscape environment, determine which location appears safer. Return only 'A' if Image A appears safer or 'B' if Image B appears safer.",
+        "baseline_accuracy": 0.6583850931677019,
+        "gain_percentage_points": 0.0,
+        "test_used": false,
+        "note": "Validation-selected; does not establish test improvement. Do not feed val errors to optimizer."
+      }
+    }
+  }
+}

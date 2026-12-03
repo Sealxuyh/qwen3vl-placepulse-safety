@@ -1,0 +1,11 @@
+{
+  "n": 5603,
+  "accuracy": 0.6275209709084419,
+  "swap_consistency": 0.8632875245404248,
+  "pred_A_rate": 0.5570230233803319,
+  "data": "/home/hkim3362/ICE/data_pp2/test.jsonl",
+  "model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+  "adapter": null,
+  "prompt_file": "results/prompt_opt/frozen_test_prompts/pa32_s1.txt",
+  "prompt": "When evaluating perceived streetscape safety, focus on holistic environmental design that reflects residential character, human presence, and pedestrian-friendly infrastructure. Prioritize features such as continuous sidewalks, front yards, steps leading to homes, windows facing the street, front porches, mature trees, and greenery integrated into the built environment. These elements indicate \"eyes on the street\" and community engagement, which are strong predictors of safety. Downweight cues like wide open spaces, empty lots, or low traffic volume if they lack residential context or pedestrian infrastructure, as emptiness alone does not equate to safety. Avoid favoring commercial or isolated areas simply because they appear less active. Instead, assess whether the environment supports natural surveillance, walkability, and community interaction. Recognize that well-maintained greenery within a residential setting is safer than neglected or vacant natural spaces. Consider the presence of buildings with facades facing the street, even in busier areas, as a positive safety indicator. The goal is to align with human perception: quiet, tree-lined residential streets with visible pedestrian pathways and human-scale design are typically perceived as safer than empty, commercial, or isolated thoroughfares. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

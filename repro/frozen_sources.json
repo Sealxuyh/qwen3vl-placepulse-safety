@@ -1,0 +1,10 @@
+{
+  "ppsafety/prepare.py": "0af0e8f8c3b7464633e0030f0b723654ffd56729d9a332e8a17a019677d6667a",
+  "ppsafety/city_stats.py": "2ba16672915f0f8b6128705f42df203889132f65a749b820300ec1d9d6f2868c",
+  "ppsafety/votes.py": "f5ac67877b77d752b4bf3cb725f62ff20a8ec18bd0954a468ace972089cc4c7d",
+  "ppsafety/compare.py": "c42d5dddcc631727db7f9c9d427aa43941a7240ed9ffc60caeeb11a01afe2087",
+  "ppsafety/__init__.py": "aec3be95ca9e57bf428da6e847c66825d823cd64b971d953941521e82db72123",
+  "ppsafety/prompts.py": "115479592be2734727b5e49f91dd104398bf3699c9ed71e728a806b7d93432eb",
+  "ppsafety/scoring.py": "55bc70c97fef40143892e6271ae90a5887604d637ce28f0279b4227517a10841",
+  "prompts/baseline.txt": "559eb1d31dc9361843dce01764c18bb1f12f4db5818ffd5859e1b1f5eca18190"
+}

@@ -1,0 +1,24 @@
+{
+  "args": {
+    "command": "select-val",
+    "data": "/home/hkim3362/ICE/data_pp2",
+    "images": "/home/hkim3362/ICE/place-pulse-2.0/images",
+    "target_model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+    "target_gpu": 0,
+    "batch_size": 8,
+    "out": "results/prompt_opt/pa8_s1_val",
+    "search_dir": "results/prompt_opt/pa8_s1"
+  },
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "transformers": "4.57.1",
+    "accelerate": "1.16.0",
+    "Pillow": "13.0.0"
+  },
+  "scoring_sha256": "55bc70c97fef40143892e6271ae90a5887604d637ce28f0279b4227517a10841",
+  "runner_sha256": "f4c77839f2e2fd7250b0bd4abb2d642e3c076a66fddd2f39735a46fb0437d9ec",
+  "core_sha256": "9a48f046ba07925a78d34b0f847c325052c7ea99be4a3cf2ba1eef3329f5f1b3",
+  "test_used": false,
+  "val_sha256": "79f4559a423d085bfc854f35fd5ec2e668fd1b593570f1f9f603fbcc2807ed1f",
+  "search_manifest_sha256": "a8259b88f338abb7619274f56de294ed0c1cafad798ac33c6706f0f3a8b50a2e"
+}

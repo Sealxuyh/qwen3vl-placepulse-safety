@@ -1,0 +1,33 @@
+{
+  "target": {
+    "reward": {
+      "seconds": 2973.3806511983275,
+      "pairs": 14700,
+      "active_gpu_hours": 0.8259390697773132
+    },
+    "errors": {
+      "seconds": 384.6486378889531,
+      "pairs": 1920,
+      "active_gpu_hours": 0.10684684385804252
+    },
+    "validation": {
+      "seconds": 0.0,
+      "pairs": 0,
+      "active_gpu_hours": 0.0
+    }
+  },
+  "target_load_seconds": 207.13204252161086,
+  "optimizer": {
+    "calls": 198,
+    "input_tokens": 312130,
+    "output_tokens": 93587,
+    "active_gpu_hours": 5.675264690230704,
+    "load_seconds": 641.3837567158043,
+    "gpu_indices": [
+      1,
+      2
+    ]
+  },
+  "search_wall_seconds_excluding_load": 13579.166700337082,
+  "reserved_gpu_hours_excluding_load": 11.315972250280902
+}

@@ -1,0 +1,11 @@
+{
+  "n": 5603,
+  "accuracy": 0.6467963590933429,
+  "swap_consistency": 0.9207567374620739,
+  "pred_A_rate": 0.48741745493485633,
+  "data": "/home/hkim3362/ICE/data_pp2/test.jsonl",
+  "model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+  "adapter": null,
+  "prompt_file": "results/prompt_opt/frozen_test_prompts/pa32_s2.txt",
+  "prompt": "When evaluating perceived streetscape safety, prioritize environmental maintenance, contextual human activity, and signs of community presence over structural elements or isolated human presence. Focus on cues such as clean sidewalks, trimmed vegetation, well-kept lawns, absence of litter or overgrowth, and visible residential or commercial density. Treat moderate clutter, parked vehicles, and pedestrians as positive indicators only when accompanied by signs of upkeep and active use. Avoid favoring wide, empty spaces or isolated human presence in degraded or industrial settings, as these may indicate neglect or isolation. Recognize that enclosed, curated environments like private roads with gates or hedges, or tree-lined streets with maintained homes, are often perceived as safer due to order and exclusivity. Do not equate infrastructure like fences or buildings with safety unless they are part of a maintained, active neighborhood. Consider overall context: a street with residential density, visible activity, and environmental care is typically perceived as safer than one that is empty, overgrown, or derelict. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

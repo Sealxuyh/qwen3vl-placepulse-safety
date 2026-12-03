@@ -1,0 +1,27 @@
+{
+  "pa32_s1": {
+    "paired_t_p_student": 0.6905081232844185,
+    "df": 5602,
+    "meets_preregistered_rule": false
+  },
+  "pa32_s2": {
+    "paired_t_p_student": 0.0024587683428673717,
+    "df": 5602,
+    "meets_preregistered_rule": false
+  },
+  "pa32_s3": {
+    "paired_t_p_student": 0.33844135618638127,
+    "df": 5602,
+    "meets_preregistered_rule": false
+  },
+  "pa8_s1": {
+    "paired_t_p_student": 0.6273685108886541,
+    "df": 5602,
+    "meets_preregistered_rule": false
+  },
+  "pa8_s2": {
+    "paired_t_p_student": 0.11581266605605753,
+    "df": 5602,
+    "meets_preregistered_rule": false
+  }
+}

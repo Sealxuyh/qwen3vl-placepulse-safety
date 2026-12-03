@@ -1,0 +1,16 @@
+{
+  "n_pairs": 5603,
+  "acc_baseline": 0.630019632339818,
+  "acc_treatment": 0.6467963590933429,
+  "diff_pp": 1.6776726753524898,
+  "diff_pp_95ci_bootstrap": [
+    0.58897019453864,
+    2.7485275745136533
+  ],
+  "discordant_treatment_only_right": 529,
+  "discordant_baseline_only_right": 435,
+  "mcnemar_exact_p": 0.0027229375476809725,
+  "paired_t": 3.029745162849948,
+  "paired_t_p": 0.0024476016423229463,
+  "meets_preregistered_rule": false
+}

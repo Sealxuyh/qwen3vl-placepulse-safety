@@ -1,0 +1,52 @@
+\section{LoRA Fine-Tuning: Reproducibility and Supplementary Results}
+\label{app:ft_reproducibility}
+
+\subsection{Implementation and execution changes}
+Fine-tuning used LlamaFactory~\citep{zheng2024llamafactory} on the Georgia Tech PACE ICE cluster, with one NVIDIA H100 80GB GPU per job and the hyperparameters in Table~\ref{tab:hparams}; software versions are listed in Appendix~\ref{app:repro}. The base model weights were not modified, and each run saved only its LoRA adapter (about 210~MB). Training examples used the same baseline instruction and conversation template as scoring, and the final checkpoint of each run was evaluated without early stopping.
+
+One setting changed before any full run. A small 4-bit QLoRA pilot on a laptop GPU (NVIDIA RTX 3080 Laptop, 800 training rows, 100 validation pairs) showed that a learning rate of $10^{-4}$ pushed the model toward always answering ``A'' (A-rate 70\%), whereas $5\times10^{-5}$ kept the A-rate near 50\%; the default learning rate was therefore set to $5\times10^{-5}$. The pilot used neither the test set nor the full validation set. The configuration search (Table~\ref{tab:ablation}) used seed 42; the selected configuration was then retrained from scratch with seeds 1, 2, and 3, and only these three adapters were scored on the test set. The seed-42 run was not used for any test result.
+
+\subsection{Training runs and compute}
+\begin{table}[ht]
+\centering
+\small
+\caption{Completed fine-tuning runs. All runs trained for two epochs (2,574 optimizer steps) on 20,584 examples (10,292 pairs in both image orders). Validation accuracy is on all 644 validation pairs.}
+\label{tab:ft_runs}
+\begin{tabular}{llrrc}
+\toprule
+Configuration & Seed & Trainable params & Val. acc. & Test scored \\
+\midrule
+Default (vision frozen, $r=16$, lr $5\times10^{-5}$) & 42 & 43.6M & 66.61 & no \\
+Learning rate $10^{-4}$ & 42 & 43.6M & 67.08 & no \\
+LoRA rank 32 & 42 & 87.3M & 67.70 & no \\
+Vision encoder unfrozen (selected) & 42 & 52.2M & 68.32 & no \\
+Selected configuration & 1 & 52.2M & 67.70 & yes \\
+Selected configuration & 2 & 52.2M & 65.84 & yes \\
+Selected configuration & 3 & 52.2M & 66.30 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each training job took 1.0--1.6 hours of wall time, including data loading and preprocessing (about 69 minutes of training for a final run), for 9.1 H100 GPU-hours across the seven runs. Scoring the baseline and the adapters on validation and test took six jobs and 1.0 GPU-hour, and failed or debugging jobs took about 0.3 GPU-hours, giving about 10.4 H100 GPU-hours in total. Validation loss was flat after roughly 400 steps, suggesting that one epoch would likely have sufficed; we did not test this.
+
+\subsection{Paired statistical comparisons}
+For each test comparison, the difference in correctness was defined as fine-tuned correctness minus baseline correctness, using the baseline scored on the same H100 hardware. Confidence intervals used 10,000 paired bootstrap resamples. The paired $t$-test treats the 5,603 differences as independent, and the exact two-sided McNemar test uses only the discordant comparisons. All $p$-values are unadjusted per-run values.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Test accuracy differences from the fixed baseline (percentage points). ``FT only'' and ``Base only'' count discordant comparisons on which only the fine-tuned model or only the baseline was correct.}
+\label{tab:ft_stats}
+\begin{tabular}{lrrrrrr}
+\toprule
+Seed & $\Delta$ & Bootstrap 95\% CI & Paired $t$ $p$ & McNemar $p$ & FT only & Base only \\
+\midrule
+1 & $+2.20$ & $[1.05, 3.34]$ & $1.6\times10^{-4}$ & $1.8\times10^{-4}$ & 595 & 472 \\
+2 & $+2.95$ & $[1.80, 4.05]$ & $3.4\times10^{-7}$ & $4.0\times10^{-7}$ & 608 & 443 \\
+3 & $+2.84$ & $[1.70, 3.96]$ & $7.7\times10^{-7}$ & $9.1\times10^{-7}$ & 599 & 440 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Released artifacts}
+The three LoRA adapters are available at \url{https://huggingface.co/Eigenyuhan/qwen3vl-8b-placepulse-safety-lora}. They are loaded on top of the unmodified Qwen3-VL-8B-Instruct weights and evaluated with the fixed baseline instruction; the training configuration file and the commands that reproduce Tables~\ref{tab:ft_performance} and~\ref{tab:ft_stats} are in the code repository.
