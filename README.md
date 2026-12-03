@@ -60,7 +60,7 @@ python -c "import json;print('\n'.join(json.loads(l)['pair_id'] for l in open('d
 
 ## 3. Reproduce the headline numbers from the released adapters (≈15 min per run on an H100)
 
-Trained LoRA adapters (seeds 1, 2, 3; ~210 MB each): HF_ADAPTER_LINK. Download them to `saves/final_s1`, `saves/final_s2`, `saves/final_s3`, then:
+Trained LoRA adapters (seeds 1, 2, 3; ~210 MB each): https://huggingface.co/Eigenyuhan/qwen3vl-8b-placepulse-safety-lora (one subfolder per seed). Download them to `saves/final_s1`, `saves/final_s2`, `saves/final_s3` with `hf download Eigenyuhan/qwen3vl-8b-placepulse-safety-lora --local-dir saves`, then:
 ```bash
 python -m ppsafety.scoring --data data_pp2/test.jsonl --out results/baseline/test                 # 0.630
 for s in 1 2 3; do
