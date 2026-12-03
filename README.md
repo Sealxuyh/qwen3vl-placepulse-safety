@@ -21,20 +21,19 @@ Fine-tuning meets the criterion for all three seeds; no optimized prompt does. E
 ```
 ppsafety/          shared code: votes (reader), prepare (splits), city_stats, prompts, scoring, compare
 prompts/           baseline.txt (fixed instruction); selected/ (the six prompts selected by prompt optimization)
-prompt_opt/        prompt optimization: promptagent_safety/ (search code + tests), score_prompts.py, WORKFLOW.md
+prompt_opt/        prompt optimization: promptagent_safety/ (search code + tests), score_prompts.py
 repro/             prompt track: run.py (search/validation/test launcher), verify_results.py, historical runner
-                   versions, tests, RUN_HISTORY.md, EXTERNAL_ARTIFACTS.md
-finetune/          LoRA fine-tuning: cluster/ (LLaMA-Factory config + SLURM jobs), local smoke test, notebook,
+                   versions, tests, RUN_HISTORY.md, EXTERNAL_ARTIFACTS.md, AI_TOOLS.md (AI-assistance disclosure)
+finetune/          LoRA fine-tuning: cluster/ (LLaMA-Factory config + SLURM jobs), QLoRA pilot script,
                    make_report.py (tables/figures), FINAL_CONFIG.md, results_tables.md, figures/
 baselines/         clip_logreg.py (CLIP + logistic-regression reference)
 analysis/          ranking.py (Bradley-Terry vs TrueSkill), order_bias.py, ft_stats.py; results/
 results/           recorded outputs: final_test/ and prompt_opt/ (prompt track, A6000),
                    h100/ (baseline, fine-tuned seeds, ablations, CLIP, ranking)
 report/            neurips_2026.tex, appendices, references.bib, figures/
-docs/              WORKFLOW.md, PACE_ICE.md (cluster setup), COLLABORATION.md,
-                   PROMPT_OPT_SUBMISSION_README.md (detailed prompt-track guide)
+docs/              PROMPT_OPT_SUBMISSION_README.md (detailed prompt-optimization guide)
 tests/             test_prompts.py (baseline prompt is identical everywhere)
-logs/              prompt-search logs
+logs/              prompt-search logs (machine-specific paths replaced by <WORK>/ and <HOME>/)
 ```
 
 ## 0. Check the reported numbers on CPU (no data or model needed)

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Local QLoRA smoke test for Qwen3-VL-8B on Place Pulse pairs (plain HF + PEFT + bitsandbytes).
 
-Mirrors qwen3vl_8b_qlora_colab_kaggle.ipynb without Unsloth, so it runs on native Windows
-(sdpa attention, no flash-attn). Steps: score val pairs with the baseline prompt (both image
+Used for the small learning-rate pilot reported in the paper; runs on a single 16 GB GPU,
+including native Windows (sdpa attention, no flash-attn). Steps: score val pairs with the baseline prompt (both image
 orders), add LoRA to the language model only, train a few steps on train.jsonl with the loss
 only on the answer letter + end-of-turn token, score again, save the adapter.
 
-  python -m finetune.smoke_test_local --data C:/Users/hai/data/pp2-safety --out C:/Users/hai/data/runs/smoke_local
+  python -m finetune.smoke_test_local --data data_pp2 --out runs/smoke_local
   python -m finetune.smoke_test_local --max-steps 2 --n-eval 10          # quick check
   python -m finetune.smoke_test_local --max-steps 300 --eval-every 100 --n-eval 0 --lr 5e-5   # 3 epochs on 800 rows
 """

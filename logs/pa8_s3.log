@@ -37,26 +37,26 @@ FORMAT RETRY node=3 branch=3 retry=1/3 words=262: Revised prompt must have 20..2
 FORMAT RETRY node=3 branch=3 retry=2/3 words=262: Revised prompt must have 20..250 words and end with the fixed A/B instruction
 FORMAT RETRY node=3 branch=3 retry=3/3 words=262: Revised prompt must have 20..250 words and end with the fixed A/B instruction
 Traceback (most recent call last):
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 278, in expand
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 278, in expand
     prompt = parse_prompt(raw)
              ^^^^^^^^^^^^^^^^^
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 45, in parse_prompt
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 45, in parse_prompt
     raise ValueError("Revised prompt must have 20..250 words and end with the fixed A/B instruction")
 ValueError: Revised prompt must have 20..250 words and end with the fixed A/B instruction
 
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 423, in <module>
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 423, in <module>
     main()
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 417, in main
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 417, in main
     search(args)
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 319, in search
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 319, in search
     state = agent.run(checkpoint)
             ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/pa_core.py", line 74, in run
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/pa_core.py", line 74, in run
     children = self.expand_callback(parent, [self.nodes[i] for i in path], self.width)
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 289, in expand
+  File "<WORK>/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 289, in expand
     raise ValueError(
 ValueError: Invalid prompt after initial attempt and 3 repairs; see format_retries and optimizer_calls

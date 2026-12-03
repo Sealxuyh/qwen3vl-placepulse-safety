@@ -1,13 +1,13 @@
 {
   "args": {
     "command": "search",
-    "data": "/home/hkim3362/ICE/data_pp2",
-    "images": "/home/hkim3362/ICE/place-pulse-2.0/images",
-    "target_model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+    "data": "<WORK>/data_pp2",
+    "images": "<WORK>/place-pulse-2.0/images",
+    "target_model": "<WORK>/models/Qwen3-VL-8B-Instruct",
     "target_gpu": 0,
     "batch_size": 8,
     "out": "results/prompt_opt/pa8_s2_retry",
-    "optimizer_model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+    "optimizer_model": "<WORK>/models/Qwen3-VL-8B-Instruct",
     "optimizer_gpus": "0",
     "optimizer_memory": "40GiB",
     "seed": 2,

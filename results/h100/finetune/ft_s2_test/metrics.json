@@ -3,7 +3,7 @@
   "accuracy": 0.6592896662502231,
   "swap_consistency": 0.9323576655363198,
   "pred_A_rate": 0.5106193110833482,
-  "data": "/home/hice1/yxu899/scratch/data_pp2/test.jsonl",
+  "data": "<WORK>/data_pp2/test.jsonl",
   "model": "Qwen/Qwen3-VL-8B-Instruct",
   "adapter": "saves/final_s2",
   "prompt_file": null,

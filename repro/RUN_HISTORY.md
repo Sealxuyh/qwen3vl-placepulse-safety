@@ -15,7 +15,7 @@
 
 Repair decisions were triggered by format failures before final test scoring. Nevertheless, realized call budgets differ; do not describe these as perfectly matched generation budgets. Later policies are not retroactively applied to earlier reported experiments.
 
-`repro.run` validates each selected source file's hash against the archived search manifest. `ppsafety/` and `pa_core.py` are not changed. The historical scripts import `pa_core` through a PYTHONPATH set by the wrapper. GPU and data paths are explicit command arguments; original absolute paths in manifests are preserved as evidence.
+`repro.run` validates each selected source file's hash against the archived search manifest. `ppsafety/` and `pa_core.py` are not changed. The historical scripts import `pa_core` through a PYTHONPATH set by the wrapper. GPU and data paths are explicit command arguments; machine-specific absolute paths in the recorded manifests, logs and predictions are replaced by the placeholders `<WORK>/` and `<HOME>/`.
 
 A separate issue with CUDA peer transfers on the original machine produced invalid model outputs in diagnostics. Completed 32B runs used physical GPUs 0,2,3 (target logical 0; optimizer logical 1,2). Those diagnostic failures are not experimental results.
 

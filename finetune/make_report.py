@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tables and figures for the report, from the downloaded cluster outputs (CPU only).
 
-  python -m finetune.make_report --root C:/Users/hai/data/pp2_cluster --out C:/Users/hai/data/pp2_cluster/report
+  python -m finetune.make_report --root CLUSTER_DIR --out report_out
 
 Expects <root>/results/{baseline,finetune}/.../predictions.csv + metrics.json and
 <root>/saves/<run>/trainer_log.jsonl (as produced by train_slurm.sh / eval_slurm.sh).

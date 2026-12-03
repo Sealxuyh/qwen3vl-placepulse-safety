@@ -2,7 +2,7 @@
 
 Hyebin Kim and Yuhan Xu, Georgia Institute of Technology.
 
-This document describes the prompt-optimization track (Hyebin Kim) within the team repository; see the root `README.md` for the overall project and the fine-tuning track. The repository contains **no images or model weights** (the fine-tuned adapters are on Hugging Face, see `repro/EXTERNAL_ARTIFACTS.md`). Run commands from the repository root. On Windows, set `PYTHONUTF8=1` before running `repro.verify_results` so that the prompt files are read as UTF-8. Paths with `/home/...` inside recorded JSON/CSV/log files are historical provenance, not setup requirements.
+This document describes the prompt-optimization track (Hyebin Kim) within the team repository; see the root `README.md` for the overall project and the fine-tuning track. The repository contains **no images or model weights** (the fine-tuned adapters are on Hugging Face, see `repro/EXTERNAL_ARTIFACTS.md`). Run commands from the repository root. On Windows, set `PYTHONUTF8=1` before running `repro.verify_results` so that the prompt files are read as UTF-8. Machine-specific paths in recorded JSON/CSV/log files are replaced by the placeholders `<WORK>/` and `<HOME>/`; they are not setup requirements.
 
 ## 1. Reproduce the reported prompt results on CPU (no dataset/model download)
 
@@ -50,7 +50,7 @@ python -m unittest discover -s prompt_opt/promptagent_safety -p 'test_*.py' -v
 python -m unittest discover -s repro/tests -p 'test_*.py' -v
 ```
 
-No GPU inference or fine-tuning is performed by these checks. See `SUBMISSION_CHECKS.md` for the checks performed during packaging.
+No GPU inference or fine-tuning is performed by these checks.
 
 ## 3. Obtain external data and model weights
 
@@ -196,6 +196,5 @@ The fine-tuning baseline (H100) is 62.984116%, whereas the prompt-track baseline
 - `results/h100/`: fine-tuning track predictions and metrics (H100 baseline, three seeds, validation ablations, CLIP reference, ranking).
 - `finetune/`: supplied code, notebook, cluster configuration and summary metrics (not checkpoints).
 - `logs/`, `repro/diagnostics/`: completion/failure logs and diagnostic cost/manifest evidence. Failed and smoke runs are excluded from headline metrics.
-- `docs/archive/`: original README snapshots. Some older workflow documents describe proposal-stage plans; this root README and `repro/RUN_HISTORY.md` define the submitted prompt workflow.
 
-No new GPU experiments were performed while preparing this submission. See `repro/AI_TOOLS.md` for assistance disclosure and `SUBMISSION_CHECKS.md` for verification scope. The original MIT license is retained. Dataset/model licensing follows the external providers.
+No new GPU experiments were performed while preparing this submission. See `repro/AI_TOOLS.md` for the AI-assistance disclosure. The original MIT license is retained. Dataset/model licensing follows the external providers.

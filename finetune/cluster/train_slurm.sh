@@ -20,7 +20,7 @@ mkdir -p logs
 
 # ---------- paths (edit) ----------
 ENV_DIR=${ENV_DIR:-$HOME/envs/qwenvl}
-DATA=${DATA:-$PWD/data_pp2}             # output of python -m ppsafety.prepare (docs/WORKFLOW.md step 2)
+DATA=${DATA:-$PWD/data_pp2}             # output of python -m ppsafety.prepare (see README, section 2)
 RUN=${RUN:-$PWD/saves/qwen3vl-8b-pp2-lora}
 LF_ARGS=${LF_ARGS:-}                    # extra overrides, e.g. "learning_rate=5e-5 lora_rank=32 seed=1"
 export HF_HOME=${HF_HOME:-$HOME/.cache/huggingface}

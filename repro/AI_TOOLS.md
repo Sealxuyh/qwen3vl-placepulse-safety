@@ -1,5 +1,6 @@
 # AI assistance disclosure
 
-ChatGPT assisted with implementing and debugging the prompt-optimization workflow, organizing the submission archive, adding portable reproduction/result-verification helpers, checking exported results, and drafting the prompt-optimization report section. The original shared scorer, baseline prompt, and supplied fine-tuning source were preserved during packaging. No additional GPU experiments were run during packaging.
+- **Prompt-optimization track (Hyebin Kim):** ChatGPT assisted with implementing and debugging the prompt-optimization workflow, organizing the code archive, writing the reproduction and result-verification helpers, checking exported results, and drafting the prompt-optimization section of the report.
+- **Fine-tuning track and report (Yuhan Xu):** Claude (Anthropic), used through Claude Code, assisted with writing and debugging the data-preparation, training, evaluation and analysis code, with cluster setup, and with drafting and editing the report.
 
-The team should review all generated code and text, verify this disclosure against actual usage, add other tools used by team members, and include the required AI Tools Used section in the final report. The authors remain responsible for claims and submitted results.
+All experiments were designed and run by the authors, every reported number was checked against the recorded outputs, and the authors take full responsibility for the code and the text.

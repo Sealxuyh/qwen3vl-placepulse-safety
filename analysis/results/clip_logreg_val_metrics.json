@@ -6,5 +6,5 @@
   "model": "logistic regression on openai/clip-vit-large-patch14 embedding differences",
   "C": 0.3,
   "train_rows": 20584,
-  "data": "C:/Users/hai/data/pp2-na\\val.jsonl"
+  "data": "<WORK>/pp2-na\\val.jsonl"
 }
