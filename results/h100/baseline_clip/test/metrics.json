@@ -1,0 +1,10 @@
+{
+  "n": 5603,
+  "accuracy": 0.6571479564519007,
+  "swap_consistency": 1.0,
+  "pred_A_rate": 0.4988399071925754,
+  "model": "logistic regression on openai/clip-vit-large-patch14 embedding differences",
+  "C": 0.3,
+  "train_rows": 20584,
+  "data": "C:/Users/hai/data/pp2-na\\test.jsonl"
+}

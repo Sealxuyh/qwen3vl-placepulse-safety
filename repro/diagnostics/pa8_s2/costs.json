@@ -1,0 +1,30 @@
+{
+  "target": {
+    "reward": {
+      "seconds": 631.70556951873,
+      "pairs": 3150,
+      "active_gpu_hours": 0.17547376931075834
+    },
+    "errors": {
+      "seconds": 102.58614360541105,
+      "pairs": 512,
+      "active_gpu_hours": 0.02849615100150307
+    },
+    "validation": {
+      "seconds": 0.0,
+      "pairs": 0,
+      "active_gpu_hours": 0.0
+    }
+  },
+  "target_load_seconds": 152.09066793508828,
+  "optimizer": {
+    "calls": 44,
+    "input_tokens": 61694,
+    "output_tokens": 18101,
+    "active_gpu_hours": 0.15522714076305016,
+    "load_seconds": 0.0015347283333539963,
+    "gpu_indices": [
+      0
+    ]
+  }
+}

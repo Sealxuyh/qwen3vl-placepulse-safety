@@ -1,0 +1,7 @@
+# Hash-verified sources and recorded results must keep LF line endings on every OS
+# results/ is stored byte-for-byte. (repro/frozen_sources.json and the run manifests store SHA-256 digests of these files).
+ppsafety/** text eol=lf
+prompts/** text eol=lf
+prompt_opt/promptagent_safety/** text eol=lf
+repro/** text eol=lf
+results/** -text

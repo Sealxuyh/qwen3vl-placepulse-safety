@@ -1,0 +1,43 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:41<02:05, 41.82s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:23<01:23, 41.88s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [02:06<00:42, 42.23s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:29<00:00, 34.71s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:29<00:00, 37.39s/it]
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+Expand node=0 depth=0 branch=1/3 reward=0.6067
+Expand node=0 depth=0 branch=2/3 reward=0.5800
+Expand node=0 depth=0 branch=3/3 reward=0.6133
+Expand node=3 depth=1 branch=1/3 reward=0.5800
+Expand node=3 depth=1 branch=2/3 reward=0.5800
+Expand node=3 depth=1 branch=3/3 reward=0.6067
+Expand node=6 depth=2 branch=1/3 reward=0.6333
+Expand node=6 depth=2 branch=2/3 reward=0.4667
+Expand node=6 depth=2 branch=3/3 reward=0.5267
+Expand node=7 depth=3 branch=1/3 reward=0.6267
+Expand node=7 depth=3 branch=2/3 reward=0.5267
+Expand node=7 depth=3 branch=3/3 reward=0.6067
+Expand node=10 depth=4 branch=1/3 reward=0.5800
+Expand node=10 depth=4 branch=2/3 reward=0.6267
+Expand node=10 depth=4 branch=3/3 reward=0.6067
+MCTS iteration 1/10: path=[0, 3, 6, 7, 10, 14]; nodes=16
+Expand node=2 depth=1 branch=1/3 reward=0.5467
+Expand node=2 depth=1 branch=2/3 reward=0.4667
+Expand node=2 depth=1 branch=3/3 reward=0.5933
+Expand node=18 depth=2 branch=1/3 reward=0.5800
+Expand node=18 depth=2 branch=2/3 reward=0.6133
+Expand node=18 depth=2 branch=3/3 reward=0.5733
+Traceback (most recent call last):
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 391, in <module>
+    main()
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 385, in main
+    search(args)
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 287, in search
+    state = agent.run(checkpoint)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/pa_core.py", line 74, in run
+    children = self.expand_callback(parent, [self.nodes[i] for i in path], self.width)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 273, in expand
+    prompt = parse_prompt(raw)
+             ^^^^^^^^^^^^^^^^^
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 45, in parse_prompt
+    raise ValueError("Revised prompt must have 20..250 words and end with the fixed A/B instruction")
+ValueError: Revised prompt must have 20..250 words and end with the fixed A/B instruction

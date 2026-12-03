@@ -1,0 +1,111 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:54<02:42, 54.14s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:49<01:49, 54.71s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [02:45<00:55, 55.58s/it]Loading checkpoint shards: 100%|██████████| 4/4 [03:14<00:00, 45.07s/it]Loading checkpoint shards: 100%|██████████| 4/4 [03:14<00:00, 48.70s/it]
+VALIDATION candidate 1/99 node=0
+VALIDATION candidate 2/99 node=1
+VALIDATION candidate 3/99 node=2
+VALIDATION candidate 4/99 node=3
+VALIDATION candidate 5/99 node=4
+VALIDATION candidate 6/99 node=5
+VALIDATION candidate 7/99 node=6
+VALIDATION candidate 8/99 node=7
+VALIDATION candidate 9/99 node=8
+VALIDATION candidate 10/99 node=9
+VALIDATION candidate 11/99 node=10
+VALIDATION candidate 12/99 node=11
+VALIDATION candidate 13/99 node=12
+VALIDATION candidate 14/99 node=13
+VALIDATION candidate 15/99 node=14
+VALIDATION candidate 16/99 node=15
+VALIDATION candidate 17/99 node=16
+VALIDATION candidate 18/99 node=17
+VALIDATION candidate 19/99 node=18
+VALIDATION candidate 20/99 node=19
+VALIDATION candidate 21/99 node=20
+VALIDATION candidate 22/99 node=21
+VALIDATION candidate 23/99 node=22
+VALIDATION candidate 24/99 node=23
+VALIDATION candidate 25/99 node=25
+VALIDATION candidate 26/99 node=26
+VALIDATION candidate 27/99 node=27
+VALIDATION candidate 28/99 node=28
+VALIDATION candidate 29/99 node=29
+VALIDATION candidate 30/99 node=30
+VALIDATION candidate 31/99 node=31
+VALIDATION candidate 32/99 node=32
+VALIDATION candidate 33/99 node=33
+VALIDATION candidate 34/99 node=34
+VALIDATION candidate 35/99 node=35
+VALIDATION candidate 36/99 node=36
+VALIDATION candidate 37/99 node=37
+VALIDATION candidate 38/99 node=38
+VALIDATION candidate 39/99 node=39
+VALIDATION candidate 40/99 node=40
+VALIDATION candidate 41/99 node=41
+VALIDATION candidate 42/99 node=42
+VALIDATION candidate 43/99 node=43
+VALIDATION candidate 44/99 node=44
+VALIDATION candidate 45/99 node=45
+VALIDATION candidate 46/99 node=46
+VALIDATION candidate 47/99 node=47
+VALIDATION candidate 48/99 node=48
+VALIDATION candidate 49/99 node=49
+VALIDATION candidate 50/99 node=50
+VALIDATION candidate 51/99 node=51
+VALIDATION candidate 52/99 node=52
+VALIDATION candidate 53/99 node=53
+VALIDATION candidate 54/99 node=54
+VALIDATION candidate 55/99 node=55
+VALIDATION candidate 56/99 node=56
+VALIDATION candidate 57/99 node=57
+VALIDATION candidate 58/99 node=58
+VALIDATION candidate 59/99 node=59
+VALIDATION candidate 60/99 node=60
+VALIDATION candidate 61/99 node=61
+VALIDATION candidate 62/99 node=62
+VALIDATION candidate 63/99 node=63
+VALIDATION candidate 64/99 node=64
+VALIDATION candidate 65/99 node=65
+VALIDATION candidate 66/99 node=66
+VALIDATION candidate 67/99 node=67
+VALIDATION candidate 68/99 node=68
+VALIDATION candidate 69/99 node=69
+VALIDATION candidate 70/99 node=70
+VALIDATION candidate 71/99 node=71
+VALIDATION candidate 72/99 node=72
+VALIDATION candidate 73/99 node=73
+VALIDATION candidate 74/99 node=74
+VALIDATION candidate 75/99 node=75
+VALIDATION candidate 76/99 node=76
+VALIDATION candidate 77/99 node=77
+VALIDATION candidate 78/99 node=78
+VALIDATION candidate 79/99 node=79
+VALIDATION candidate 80/99 node=80
+VALIDATION candidate 81/99 node=81
+VALIDATION candidate 82/99 node=82
+VALIDATION candidate 83/99 node=83
+VALIDATION candidate 84/99 node=84
+VALIDATION candidate 85/99 node=85
+VALIDATION candidate 86/99 node=86
+VALIDATION candidate 87/99 node=87
+VALIDATION candidate 88/99 node=88
+VALIDATION candidate 89/99 node=89
+VALIDATION candidate 90/99 node=90
+VALIDATION candidate 91/99 node=91
+VALIDATION candidate 92/99 node=92
+VALIDATION candidate 93/99 node=93
+VALIDATION candidate 94/99 node=94
+VALIDATION candidate 95/99 node=95
+VALIDATION candidate 96/99 node=96
+VALIDATION candidate 97/99 node=97
+VALIDATION candidate 98/99 node=98
+VALIDATION candidate 99/99 node=99
+VALIDATION SELECTION COMPLETE
+{
+  "node_id": 7,
+  "n": 644,
+  "accuracy": 0.6599378881987578,
+  "swap_consistency": 0.8835403726708074,
+  "pred_A_rate": 0.4813664596273292,
+  "prompt": "When evaluating perceived streetscape safety, prioritize the presence of hazards and the absence of safety infrastructure over the absence of traffic. Consider factors such as: well-maintained sidewalks, clear pedestrian pathways, absence of visible hazards (e.g., debris, broken infrastructure, construction zones, industrial buildings, or unsafe conditions), presence of community safety infrastructure (e.g., lighting, signage, landscaping, pedestrian crossings), and overall visual order. A scene with no traffic but containing hazards or lacking safety infrastructure is less safe than a scene with moderate traffic and clear safety features. Ignore any visual cues that equate low traffic volume with safety. Compare Image A and Image B based solely on these defined safety cues. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

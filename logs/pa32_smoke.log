@@ -1,0 +1,22 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [03:22<10:07, 202.42s/it]Loading checkpoint shards:  50%|█████     | 2/4 [06:32<06:30, 195.42s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [08:06<02:28, 148.97s/it]Loading checkpoint shards: 100%|██████████| 4/4 [09:27<00:00, 121.89s/it]Loading checkpoint shards: 100%|██████████| 4/4 [09:27<00:00, 141.75s/it]
+Loading checkpoint shards:   0%|          | 0/14 [00:00<?, ?it/s]Loading checkpoint shards:   7%|▋         | 1/14 [00:49<10:39, 49.20s/it]Loading checkpoint shards:  14%|█▍        | 2/14 [01:44<10:30, 52.52s/it]Loading checkpoint shards:  21%|██▏       | 3/14 [02:51<10:51, 59.27s/it]Loading checkpoint shards:  29%|██▊       | 4/14 [04:03<10:44, 64.42s/it]Loading checkpoint shards:  36%|███▌      | 5/14 [05:02<09:21, 62.39s/it]Loading checkpoint shards:  43%|████▎     | 6/14 [06:34<09:40, 72.51s/it]Loading checkpoint shards:  50%|█████     | 7/14 [07:19<07:24, 63.46s/it]Loading checkpoint shards:  57%|█████▋    | 8/14 [08:17<06:10, 61.76s/it]Loading checkpoint shards:  64%|██████▍   | 9/14 [09:01<04:40, 56.11s/it]Loading checkpoint shards:  71%|███████▏  | 10/14 [10:18<04:09, 62.50s/it]Loading checkpoint shards:  79%|███████▊  | 11/14 [11:07<02:55, 58.57s/it]Loading checkpoint shards:  86%|████████▌ | 12/14 [11:57<01:52, 56.03s/it]Loading checkpoint shards:  93%|█████████▎| 13/14 [12:40<00:52, 52.09s/it]Loading checkpoint shards: 100%|██████████| 14/14 [13:18<00:00, 47.65s/it]Loading checkpoint shards: 100%|██████████| 14/14 [13:18<00:00, 57.02s/it]
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+Traceback (most recent call last):
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 391, in <module>
+    main()
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 385, in main
+    search(args)
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 287, in search
+    state = agent.run(checkpoint)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/pa_core.py", line 74, in run
+    children = self.expand_callback(parent, [self.nodes[i] for i in path], self.width)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 273, in expand
+    prompt = parse_prompt(raw)
+             ^^^^^^^^^^^^^^^^^
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/prompt_opt/promptagent_safety/run_promptagent.py", line 42, in parse_prompt
+    raise ValueError("Optimizer must return exactly one <PROMPT>...</PROMPT> block; raw call is saved")
+ValueError: Optimizer must return exactly one <PROMPT>...</PROMPT> block; raw call is saved

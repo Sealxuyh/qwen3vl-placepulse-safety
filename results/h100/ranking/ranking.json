@@ -1,0 +1,32 @@
+{
+  "n_test_pairs": 5603,
+  "n_images": 6639,
+  "n_images_with_3+_pairs": 1042,
+  "human_bt_vs_trueskill": 0.6151208509997533,
+  "runs": {
+    "baseline": {
+      "spearman_vs_human_bt": 0.36899449532207573,
+      "spearman_vs_trueskill": 0.4720348441696741,
+      "n_images": 1042,
+      "n_images_with_trueskill": 1042
+    },
+    "ft_s1": {
+      "spearman_vs_human_bt": 0.4112565005849295,
+      "spearman_vs_trueskill": 0.5078023973440586,
+      "n_images": 1042,
+      "n_images_with_trueskill": 1042
+    },
+    "ft_s2": {
+      "spearman_vs_human_bt": 0.4196759601354858,
+      "spearman_vs_trueskill": 0.5105674646857171,
+      "n_images": 1042,
+      "n_images_with_trueskill": 1042
+    },
+    "ft_s3": {
+      "spearman_vs_human_bt": 0.4194789579764109,
+      "spearman_vs_trueskill": 0.520442846718513,
+      "n_images": 1042,
+      "n_images_with_trueskill": 1042
+    }
+  }
+}

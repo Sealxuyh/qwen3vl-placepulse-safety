@@ -1,0 +1,104 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:41<02:05, 41.81s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:23<01:23, 41.90s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [02:06<00:42, 42.24s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:29<00:00, 34.73s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:29<00:00, 37.41s/it]
+VALIDATION candidate 1/92 node=0
+VALIDATION candidate 2/92 node=1
+VALIDATION candidate 3/92 node=2
+VALIDATION candidate 4/92 node=3
+VALIDATION candidate 5/92 node=4
+VALIDATION candidate 6/92 node=5
+VALIDATION candidate 7/92 node=6
+VALIDATION candidate 8/92 node=7
+VALIDATION candidate 9/92 node=8
+VALIDATION candidate 10/92 node=9
+VALIDATION candidate 11/92 node=10
+VALIDATION candidate 12/92 node=11
+VALIDATION candidate 13/92 node=12
+VALIDATION candidate 14/92 node=13
+VALIDATION candidate 15/92 node=14
+VALIDATION candidate 16/92 node=15
+VALIDATION candidate 17/92 node=16
+VALIDATION candidate 18/92 node=17
+VALIDATION candidate 19/92 node=18
+VALIDATION candidate 20/92 node=19
+VALIDATION candidate 21/92 node=20
+VALIDATION candidate 22/92 node=21
+VALIDATION candidate 23/92 node=22
+VALIDATION candidate 24/92 node=23
+VALIDATION candidate 25/92 node=24
+VALIDATION candidate 26/92 node=25
+VALIDATION candidate 27/92 node=26
+VALIDATION candidate 28/92 node=27
+VALIDATION candidate 29/92 node=28
+VALIDATION candidate 30/92 node=29
+VALIDATION candidate 31/92 node=30
+VALIDATION candidate 32/92 node=31
+VALIDATION candidate 33/92 node=32
+VALIDATION candidate 34/92 node=33
+VALIDATION candidate 35/92 node=34
+VALIDATION candidate 36/92 node=35
+VALIDATION candidate 37/92 node=36
+VALIDATION candidate 38/92 node=37
+VALIDATION candidate 39/92 node=38
+VALIDATION candidate 40/92 node=39
+VALIDATION candidate 41/92 node=40
+VALIDATION candidate 42/92 node=41
+VALIDATION candidate 43/92 node=42
+VALIDATION candidate 44/92 node=43
+VALIDATION candidate 45/92 node=44
+VALIDATION candidate 46/92 node=45
+VALIDATION candidate 47/92 node=46
+VALIDATION candidate 48/92 node=47
+VALIDATION candidate 49/92 node=48
+VALIDATION candidate 50/92 node=49
+VALIDATION candidate 51/92 node=50
+VALIDATION candidate 52/92 node=51
+VALIDATION candidate 53/92 node=52
+VALIDATION candidate 54/92 node=53
+VALIDATION candidate 55/92 node=54
+VALIDATION candidate 56/92 node=55
+VALIDATION candidate 57/92 node=56
+VALIDATION candidate 58/92 node=57
+VALIDATION candidate 59/92 node=58
+VALIDATION candidate 60/92 node=59
+VALIDATION candidate 61/92 node=60
+VALIDATION candidate 62/92 node=61
+VALIDATION candidate 63/92 node=62
+VALIDATION candidate 64/92 node=63
+VALIDATION candidate 65/92 node=64
+VALIDATION candidate 66/92 node=66
+VALIDATION candidate 67/92 node=67
+VALIDATION candidate 68/92 node=68
+VALIDATION candidate 69/92 node=69
+VALIDATION candidate 70/92 node=70
+VALIDATION candidate 71/92 node=71
+VALIDATION candidate 72/92 node=74
+VALIDATION candidate 73/92 node=75
+VALIDATION candidate 74/92 node=76
+VALIDATION candidate 75/92 node=77
+VALIDATION candidate 76/92 node=78
+VALIDATION candidate 77/92 node=79
+VALIDATION candidate 78/92 node=80
+VALIDATION candidate 79/92 node=81
+VALIDATION candidate 80/92 node=82
+VALIDATION candidate 81/92 node=83
+VALIDATION candidate 82/92 node=85
+VALIDATION candidate 83/92 node=86
+VALIDATION candidate 84/92 node=87
+VALIDATION candidate 85/92 node=88
+VALIDATION candidate 86/92 node=89
+VALIDATION candidate 87/92 node=90
+VALIDATION candidate 88/92 node=91
+VALIDATION candidate 89/92 node=92
+VALIDATION candidate 90/92 node=93
+VALIDATION candidate 91/92 node=94
+VALIDATION candidate 92/92 node=95
+VALIDATION SELECTION COMPLETE
+{
+  "node_id": 0,
+  "n": 644,
+  "accuracy": 0.6583850931677019,
+  "swap_consistency": 0.8726708074534162,
+  "pred_A_rate": 0.5636645962732919,
+  "prompt": "You are evaluating perceived streetscape safety. You will be shown two street view images, Image A and Image B. Based only on the visible streetscape environment, determine which location appears safer. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

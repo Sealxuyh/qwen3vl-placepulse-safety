@@ -1,0 +1,107 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:55<02:45, 55.00s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:57<01:59, 59.61s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [02:48<00:55, 55.56s/it]Loading checkpoint shards: 100%|██████████| 4/4 [03:27<00:00, 48.80s/it]Loading checkpoint shards: 100%|██████████| 4/4 [03:27<00:00, 51.75s/it]
+VALIDATION candidate 1/95 node=0
+VALIDATION candidate 2/95 node=1
+VALIDATION candidate 3/95 node=2
+VALIDATION candidate 4/95 node=3
+VALIDATION candidate 5/95 node=4
+VALIDATION candidate 6/95 node=5
+VALIDATION candidate 7/95 node=6
+VALIDATION candidate 8/95 node=7
+VALIDATION candidate 9/95 node=8
+VALIDATION candidate 10/95 node=9
+VALIDATION candidate 11/95 node=10
+VALIDATION candidate 12/95 node=11
+VALIDATION candidate 13/95 node=12
+VALIDATION candidate 14/95 node=13
+VALIDATION candidate 15/95 node=14
+VALIDATION candidate 16/95 node=15
+VALIDATION candidate 17/95 node=16
+VALIDATION candidate 18/95 node=17
+VALIDATION candidate 19/95 node=18
+VALIDATION candidate 20/95 node=19
+VALIDATION candidate 21/95 node=20
+VALIDATION candidate 22/95 node=21
+VALIDATION candidate 23/95 node=22
+VALIDATION candidate 24/95 node=23
+VALIDATION candidate 25/95 node=24
+VALIDATION candidate 26/95 node=25
+VALIDATION candidate 27/95 node=26
+VALIDATION candidate 28/95 node=28
+VALIDATION candidate 29/95 node=29
+VALIDATION candidate 30/95 node=30
+VALIDATION candidate 31/95 node=31
+VALIDATION candidate 32/95 node=32
+VALIDATION candidate 33/95 node=33
+VALIDATION candidate 34/95 node=34
+VALIDATION candidate 35/95 node=35
+VALIDATION candidate 36/95 node=36
+VALIDATION candidate 37/95 node=37
+VALIDATION candidate 38/95 node=38
+VALIDATION candidate 39/95 node=39
+VALIDATION candidate 40/95 node=40
+VALIDATION candidate 41/95 node=41
+VALIDATION candidate 42/95 node=42
+VALIDATION candidate 43/95 node=43
+VALIDATION candidate 44/95 node=44
+VALIDATION candidate 45/95 node=45
+VALIDATION candidate 46/95 node=46
+VALIDATION candidate 47/95 node=47
+VALIDATION candidate 48/95 node=48
+VALIDATION candidate 49/95 node=49
+VALIDATION candidate 50/95 node=50
+VALIDATION candidate 51/95 node=51
+VALIDATION candidate 52/95 node=52
+VALIDATION candidate 53/95 node=53
+VALIDATION candidate 54/95 node=54
+VALIDATION candidate 55/95 node=55
+VALIDATION candidate 56/95 node=56
+VALIDATION candidate 57/95 node=57
+VALIDATION candidate 58/95 node=58
+VALIDATION candidate 59/95 node=59
+VALIDATION candidate 60/95 node=60
+VALIDATION candidate 61/95 node=61
+VALIDATION candidate 62/95 node=62
+VALIDATION candidate 63/95 node=63
+VALIDATION candidate 64/95 node=64
+VALIDATION candidate 65/95 node=66
+VALIDATION candidate 66/95 node=67
+VALIDATION candidate 67/95 node=68
+VALIDATION candidate 68/95 node=69
+VALIDATION candidate 69/95 node=70
+VALIDATION candidate 70/95 node=71
+VALIDATION candidate 71/95 node=72
+VALIDATION candidate 72/95 node=75
+VALIDATION candidate 73/95 node=76
+VALIDATION candidate 74/95 node=77
+VALIDATION candidate 75/95 node=78
+VALIDATION candidate 76/95 node=79
+VALIDATION candidate 77/95 node=80
+VALIDATION candidate 78/95 node=81
+VALIDATION candidate 79/95 node=82
+VALIDATION candidate 80/95 node=83
+VALIDATION candidate 81/95 node=85
+VALIDATION candidate 82/95 node=86
+VALIDATION candidate 83/95 node=87
+VALIDATION candidate 84/95 node=88
+VALIDATION candidate 85/95 node=89
+VALIDATION candidate 86/95 node=90
+VALIDATION candidate 87/95 node=91
+VALIDATION candidate 88/95 node=92
+VALIDATION candidate 89/95 node=93
+VALIDATION candidate 90/95 node=94
+VALIDATION candidate 91/95 node=95
+VALIDATION candidate 92/95 node=96
+VALIDATION candidate 93/95 node=97
+VALIDATION candidate 94/95 node=98
+VALIDATION candidate 95/95 node=99
+VALIDATION SELECTION COMPLETE
+{
+  "node_id": 4,
+  "n": 644,
+  "accuracy": 0.6599378881987578,
+  "swap_consistency": 0.9301242236024845,
+  "pred_A_rate": 0.484472049689441,
+  "prompt": "When evaluating perceived streetscape safety, consider a holistic combination of environmental, social, and contextual cues. Prioritize indicators of community presence and maintenance, such as visible pedestrians, residential features (e.g., front porches, steps, fences, parked cars), active storefronts, and institutional landmarks (e.g., schools, churches). Assess the quality of lighting, cleanliness, and greenery, but do not overemphasize aesthetics alone. Distinguish between quiet, well-maintained areas and vacant, neglected ones\u2014emptiness should not be assumed safe if there are signs of disrepair or isolation. Recognize structural risks such as enclosed spaces (e.g., underpasses, tunnels), lack of natural light, or industrial elements, even if the scene appears orderly. Balance visual appeal with social engagement cues: a tree-lined street with no human activity may be less safe than a modest, active residential area. Avoid over-relying on road type or traffic volume; wide roads or highways may appear orderly but often lack human-scale safety signals. Evaluate the overall scene composition, integrating multiple cues to determine which image conveys a stronger sense of safety. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

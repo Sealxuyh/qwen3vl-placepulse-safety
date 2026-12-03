@@ -1,0 +1,9 @@
+nohup: ignoring input
+START TEST: baseline
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/hkim3362/ICE/qwen3vl-placepulse-safety/ppsafety/scoring.py", line 33, in <module>
+    import torch  # noqa: E402
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'

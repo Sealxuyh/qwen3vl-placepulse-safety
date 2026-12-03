@@ -1,0 +1,110 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [01:03<03:10, 63.54s/it]Loading checkpoint shards:  50%|█████     | 2/4 [02:13<02:14, 67.43s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [03:11<01:02, 62.88s/it]Loading checkpoint shards: 100%|██████████| 4/4 [03:42<00:00, 50.48s/it]Loading checkpoint shards: 100%|██████████| 4/4 [03:42<00:00, 55.66s/it]
+VALIDATION candidate 1/98 node=0
+VALIDATION candidate 2/98 node=1
+VALIDATION candidate 3/98 node=2
+VALIDATION candidate 4/98 node=3
+VALIDATION candidate 5/98 node=4
+VALIDATION candidate 6/98 node=5
+VALIDATION candidate 7/98 node=6
+VALIDATION candidate 8/98 node=7
+VALIDATION candidate 9/98 node=8
+VALIDATION candidate 10/98 node=9
+VALIDATION candidate 11/98 node=11
+VALIDATION candidate 12/98 node=12
+VALIDATION candidate 13/98 node=13
+VALIDATION candidate 14/98 node=14
+VALIDATION candidate 15/98 node=15
+VALIDATION candidate 16/98 node=16
+VALIDATION candidate 17/98 node=17
+VALIDATION candidate 18/98 node=18
+VALIDATION candidate 19/98 node=19
+VALIDATION candidate 20/98 node=20
+VALIDATION candidate 21/98 node=21
+VALIDATION candidate 22/98 node=22
+VALIDATION candidate 23/98 node=23
+VALIDATION candidate 24/98 node=24
+VALIDATION candidate 25/98 node=25
+VALIDATION candidate 26/98 node=26
+VALIDATION candidate 27/98 node=27
+VALIDATION candidate 28/98 node=28
+VALIDATION candidate 29/98 node=29
+VALIDATION candidate 30/98 node=30
+VALIDATION candidate 31/98 node=31
+VALIDATION candidate 32/98 node=32
+VALIDATION candidate 33/98 node=33
+VALIDATION candidate 34/98 node=34
+VALIDATION candidate 35/98 node=35
+VALIDATION candidate 36/98 node=36
+VALIDATION candidate 37/98 node=37
+VALIDATION candidate 38/98 node=38
+VALIDATION candidate 39/98 node=40
+VALIDATION candidate 40/98 node=41
+VALIDATION candidate 41/98 node=42
+VALIDATION candidate 42/98 node=43
+VALIDATION candidate 43/98 node=44
+VALIDATION candidate 44/98 node=45
+VALIDATION candidate 45/98 node=46
+VALIDATION candidate 46/98 node=47
+VALIDATION candidate 47/98 node=48
+VALIDATION candidate 48/98 node=49
+VALIDATION candidate 49/98 node=50
+VALIDATION candidate 50/98 node=51
+VALIDATION candidate 51/98 node=52
+VALIDATION candidate 52/98 node=53
+VALIDATION candidate 53/98 node=54
+VALIDATION candidate 54/98 node=55
+VALIDATION candidate 55/98 node=56
+VALIDATION candidate 56/98 node=57
+VALIDATION candidate 57/98 node=58
+VALIDATION candidate 58/98 node=59
+VALIDATION candidate 59/98 node=60
+VALIDATION candidate 60/98 node=61
+VALIDATION candidate 61/98 node=62
+VALIDATION candidate 62/98 node=63
+VALIDATION candidate 63/98 node=64
+VALIDATION candidate 64/98 node=65
+VALIDATION candidate 65/98 node=66
+VALIDATION candidate 66/98 node=67
+VALIDATION candidate 67/98 node=68
+VALIDATION candidate 68/98 node=69
+VALIDATION candidate 69/98 node=70
+VALIDATION candidate 70/98 node=71
+VALIDATION candidate 71/98 node=72
+VALIDATION candidate 72/98 node=73
+VALIDATION candidate 73/98 node=74
+VALIDATION candidate 74/98 node=75
+VALIDATION candidate 75/98 node=76
+VALIDATION candidate 76/98 node=77
+VALIDATION candidate 77/98 node=78
+VALIDATION candidate 78/98 node=79
+VALIDATION candidate 79/98 node=80
+VALIDATION candidate 80/98 node=81
+VALIDATION candidate 81/98 node=82
+VALIDATION candidate 82/98 node=83
+VALIDATION candidate 83/98 node=84
+VALIDATION candidate 84/98 node=85
+VALIDATION candidate 85/98 node=86
+VALIDATION candidate 86/98 node=87
+VALIDATION candidate 87/98 node=88
+VALIDATION candidate 88/98 node=89
+VALIDATION candidate 89/98 node=90
+VALIDATION candidate 90/98 node=91
+VALIDATION candidate 91/98 node=92
+VALIDATION candidate 92/98 node=93
+VALIDATION candidate 93/98 node=94
+VALIDATION candidate 94/98 node=95
+VALIDATION candidate 95/98 node=96
+VALIDATION candidate 96/98 node=97
+VALIDATION candidate 97/98 node=98
+VALIDATION candidate 98/98 node=99
+VALIDATION SELECTION COMPLETE
+{
+  "node_id": 6,
+  "n": 644,
+  "accuracy": 0.6661490683229814,
+  "swap_consistency": 0.8509316770186336,
+  "pred_A_rate": 0.5527950310559007,
+  "prompt": "When evaluating perceived streetscape safety, focus on holistic environmental design that reflects residential character, human presence, and pedestrian-friendly infrastructure. Prioritize features such as continuous sidewalks, front yards, steps leading to homes, windows facing the street, front porches, mature trees, and greenery integrated into the built environment. These elements indicate \"eyes on the street\" and community engagement, which are strong predictors of safety. Downweight cues like wide open spaces, empty lots, or low traffic volume if they lack residential context or pedestrian infrastructure, as emptiness alone does not equate to safety. Avoid favoring commercial or isolated areas simply because they appear less active. Instead, assess whether the environment supports natural surveillance, walkability, and community interaction. Recognize that well-maintained greenery within a residential setting is safer than neglected or vacant natural spaces. Consider the presence of buildings with facades facing the street, even in busier areas, as a positive safety indicator. The goal is to align with human perception: quiet, tree-lined residential streets with visible pedestrian pathways and human-scale design are typically perceived as safer than empty, commercial, or isolated thoroughfares. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

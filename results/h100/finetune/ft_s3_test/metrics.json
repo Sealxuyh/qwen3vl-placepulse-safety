@@ -1,0 +1,11 @@
+{
+  "n": 5603,
+  "accuracy": 0.658218811351062,
+  "swap_consistency": 0.9373549883990719,
+  "pred_A_rate": 0.5149027306799928,
+  "data": "/home/hice1/yxu899/scratch/data_pp2/test.jsonl",
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "adapter": "saves/final_s3",
+  "prompt_file": null,
+  "prompt": "You are evaluating perceived streetscape safety. You will be shown two street view images, Image A and Image B. Based only on the visible streetscape environment, determine which location appears safer. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}

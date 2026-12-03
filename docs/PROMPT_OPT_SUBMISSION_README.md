@@ -2,7 +2,7 @@
 
 Hyebin Kim and Yuhan Xu, Georgia Institute of Technology.
 
-This archive includes the shared frozen scorer, prompt optimization, the supplied fine-tuning code/configuration, and compact recorded experiment evidence. It contains **no images, model weights, adapters, Git history, or installed environment**. Run commands from this directory. Paths with `/home/...` inside recorded JSON/CSV/log files are historical provenance, not setup requirements.
+This document describes the prompt-optimization track (Hyebin Kim) within the team repository; see the root `README.md` for the overall project and the fine-tuning track. The repository contains **no images or model weights** (the fine-tuned adapters are on Hugging Face, see `repro/EXTERNAL_ARTIFACTS.md`). Run commands from the repository root. On Windows, set `PYTHONUTF8=1` before running `repro.verify_results` so that the prompt files are read as UTF-8. Paths with `/home/...` inside recorded JSON/CSV/log files are historical provenance, not setup requirements.
 
 ## 1. Reproduce the reported prompt results on CPU (no dataset/model download)
 
@@ -26,7 +26,7 @@ Expected headline:
 | 32B optimizer, mean of 3 seeds | 63.656375% ± 0.969262 pp sample SD | +0.654411 pp |
 | 8B self-optimizer, mean of 3 seeds | 62.847284% ± 0.482985 pp sample SD | −0.154679 pp |
 
-No prompt seed meets both preregistered conditions: observed accuracy gain ≥2 percentage points and paired t-test p<.05. The 32B seed-2 gain is +1.677673 pp, Student-t p=.00245877. The 8B seed-3 prompt is identical to baseline; baseline predictions are reused as its third seed (not discarded).
+No prompt seed meets both conditions of the success criterion (H2 in the report): observed accuracy gain ≥2 percentage points and paired t-test p<.05. The 32B seed-2 gain is +1.677673 pp, Student-t p=.00245877. The 8B seed-3 prompt is identical to baseline; baseline predictions are reused as its third seed (not discarded).
 
 To save a new verification report without changing evidence:
 
@@ -181,9 +181,9 @@ python -m ppsafety.scoring --data "$PP_DATA/test.jsonl" --images "$PP_IMAGES" \
   --prompt-file prompts/baseline.txt --batch-size 8 --out runs/ft_s1_test
 ```
 
-**External-artifact gap:** adapter weights/download links and fine-tuning per-pair prediction CSVs were not supplied in the uploaded archive. Team members must publish the three adapters or provide instructor-accessible locations before claiming checkpoint-based reproduction is complete. Fine-tuning training code remains included so retraining is possible once its environment/data are configured. See `repro/EXTERNAL_ARTIFACTS.md`.
+The three fine-tuned adapters are available at https://huggingface.co/Eigenyuhan/qwen3vl-8b-placepulse-safety-lora (one subfolder per seed), and the fine-tuning per-pair predictions are in `results/h100/`. See the root `README.md` for the fine-tuning reproduction commands and `repro/EXTERNAL_ARTIFACTS.md` for all external downloads.
 
-The supplied fine-tuning summary baseline is 62.984116%, whereas the prompt-track baseline is 63.001963%. Keep these run-specific baselines distinct. Without fine-tuning prediction CSVs, this archive cannot independently verify a paired fine-tuning-vs-prompt comparison or pool their baseline predictions.
+The fine-tuning baseline (H100) is 62.984116%, whereas the prompt-track baseline (RTX A6000) is 63.001963%. Keep these run-specific baselines distinct: each method is compared with the baseline scored on its own hardware.
 
 ## 7. Contents and provenance
 
@@ -192,7 +192,8 @@ The supplied fine-tuning summary baseline is 62.984116%, whereas the prompt-trac
 - `repro/runner_versions/`: exact historical case-fix and retry-only runners, with original SHA-256 matching run manifests.
 - `repro/`: new packaging-only launch, verification, tests, and audit documentation.
 - `results/final_test/`: original predictions, metrics and comparisons; summaries are verified from per-pair records.
-- `results/prompt_opt/`: six completed search histories, optimizer calls, rewards, validation leaderboards and metadata, plus frozen prompts. To reduce size, validation prediction CSVs are retained for the selected node and baseline only; per-candidate metrics and leaderboard remain complete.
+- `results/prompt_opt/`: manifest and cost records of the six completed searches and their validation runs, plus the frozen selected prompts. The full search histories (per-call optimizer records, reward caches, validation leaderboards) are kept in the prompt-track submission archive; their file paths exceed the Windows path limit, so they are not in git.
+- `results/h100/`: fine-tuning track predictions and metrics (H100 baseline, three seeds, validation ablations, CLIP reference, ranking).
 - `finetune/`: supplied code, notebook, cluster configuration and summary metrics (not checkpoints).
 - `logs/`, `repro/diagnostics/`: completion/failure logs and diagnostic cost/manifest evidence. Failed and smoke runs are excluded from headline metrics.
 - `docs/archive/`: original README snapshots. Some older workflow documents describe proposal-stage plans; this root README and `repro/RUN_HISTORY.md` define the submitted prompt workflow.

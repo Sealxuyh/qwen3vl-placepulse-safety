@@ -1,0 +1,14 @@
+nohup: ignoring input
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:42<02:06, 42.01s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:24<01:24, 42.10s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [02:07<00:42, 42.48s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:30<00:00, 34.92s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:30<00:00, 37.60s/it]
+{
+  "n": 644,
+  "accuracy": 0.6583850931677019,
+  "swap_consistency": 0.8726708074534162,
+  "pred_A_rate": 0.5636645962732919,
+  "data": "/home/hkim3362/ICE/data_pp2/val.jsonl",
+  "model": "/media/remap/hkim3362/ICE/models/Qwen3-VL-8B-Instruct",
+  "adapter": null,
+  "prompt_file": null,
+  "prompt": "You are evaluating perceived streetscape safety. You will be shown two street view images, Image A and Image B. Based only on the visible streetscape environment, determine which location appears safer. Return only 'A' if Image A appears safer or 'B' if Image B appears safer."
+}
